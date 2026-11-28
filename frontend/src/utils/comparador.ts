@@ -32,6 +32,79 @@ export function obterIdProduto(produto: Produto): string {
   return `${gerarChaveComparacao(produto)}::${produto.mercado.toLowerCase()}`;
 }
 
+const PALAVRAS_RUIDO_SEMELHANCA = new Set([
+  "unidade",
+  "un",
+  "und",
+  "pct",
+  "pacote",
+  "caixa",
+  "cx",
+  "garrafa",
+  "lata",
+  "sache",
+  "pote",
+  "bandeja",
+  "c",
+  "com",
+  "de",
+  "da",
+  "do",
+  "e",
+  "tipo",
+  "liquido",
+  "tampa",
+]);
+
+export function gerarChaveSemelhanca(produto: Pick<Produto, "nome" | "codigoBarras">): string {
+  if (produto.codigoBarras && produto.codigoBarras.trim()) {
+    return `ean:${produto.codigoBarras.trim()}`;
+  }
+
+  const tokens = produto.nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && !PALAVRAS_RUIDO_SEMELHANCA.has(token));
+
+  if (tokens.length === 0) {
+    return gerarChaveComparacao(produto);
+  }
+
+  return tokens.join(" ");
+}
+
+export interface GrupoSemelhantes {
+  chave: string;
+  principal: Produto;
+  ofertas: Produto[];
+}
+
+export function agruparProdutosSemelhantes(produtos: Produto[]): GrupoSemelhantes[] {
+  const grupos = new Map<string, Produto[]>();
+
+  for (const produto of produtos) {
+    const chave = gerarChaveSemelhanca(produto);
+    const lista = grupos.get(chave) ?? [];
+    lista.push(produto);
+    grupos.set(chave, lista);
+  }
+
+  return Array.from(grupos.entries()).map(([chave, lista]) => {
+    const ofertasOrdenadas = [...lista].sort(
+      (a, b) => calcularPrecoFinal(a) - calcularPrecoFinal(b)
+    );
+    return {
+      chave,
+      principal: ofertasOrdenadas[0],
+      ofertas: ofertasOrdenadas,
+    };
+  });
+}
+
 export interface ComparacaoOferta {
   chave: string;
   nomeReferencia: string;

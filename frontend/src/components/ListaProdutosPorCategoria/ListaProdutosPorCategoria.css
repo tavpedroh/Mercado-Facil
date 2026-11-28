@@ -26,6 +26,14 @@
   scroll-snap-type: x mandatory;
 }
 
+.produtos-horizontal.duas-linhas {
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 230px;
+  align-items: stretch;
+}
+
 .produtos-horizontal::-webkit-scrollbar {
   height: 8px;
 }

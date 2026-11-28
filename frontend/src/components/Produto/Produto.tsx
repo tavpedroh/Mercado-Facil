@@ -7,27 +7,26 @@ import {
   obterIdProduto,
   type ComparacaoOferta,
 } from "../../utils/comparador";
-import {
-  calcularPrecoPorUnidadeBase,
-  calcularScoreOferta,
-  classificarValidadeOferta,
-} from "../../utils/ofertasInsights";
+import { calcularScoreOferta, classificarValidadeOferta } from "../../utils/ofertasInsights";
 import "./Produto.css";
 
 interface ProdutoProps {
   produto: ProdutoType;
   comparacao?: ComparacaoOferta;
+  quantidadeSemelhantes?: number;
   aoSelecionar?: (produto: ProdutoType) => void;
 }
 
-const Produto = ({ produto, comparacao, aoSelecionar }: ProdutoProps) => {
+const Produto = ({ produto, comparacao, quantidadeSemelhantes = 1, aoSelecionar }: ProdutoProps) => {
   const { adicionarItem, atualizarQuantidade, obterQuantidade } = useListaCompras();
   const { ehFavorito, alternarFavorito } = useFavoritos();
 
   const temDesconto = typeof produto.desconto === "number" && produto.desconto > 0;
   const precoValido = typeof produto.preco === "number" && !Number.isNaN(produto.preco);
   const precoFinal = precoValido ? calcularPrecoFinal(produto) : 0;
-  const sufixoUnidade = produto.unidade && produto.unidade !== "un" ? ` / ${produto.unidade}` : "";
+
+  // Regra: Exibir sufixo apenas para 'kg', ou sem sufixo para todos os demais.
+  const unidadeDisplay = produto.unidade === "kg" ? ` / ${produto.unidade}` : "";
 
   const ehMelhorPreco =
     comparacao !== undefined &&
@@ -40,7 +39,8 @@ const Produto = ({ produto, comparacao, aoSelecionar }: ProdutoProps) => {
     precoFinal > comparacao.menorPreco;
 
   const validadeInfo = classificarValidadeOferta(produto.validadeOferta);
-  const precoUnidadeBase = precoValido ? calcularPrecoPorUnidadeBase(produto) : null;
+
+  // Removido: cálculo de precoUnidadeBase para limpeza do card.
   const scoreOferta = precoValido
     ? calcularScoreOferta(
         produto,
@@ -71,6 +71,14 @@ const Produto = ({ produto, comparacao, aoSelecionar }: ProdutoProps) => {
                 Score {scoreOferta}
               </span>
             )}
+            {quantidadeSemelhantes > 1 && (
+              <span
+                className="selo-semelhantes"
+                title="Clique no produto para ver todas as ofertas semelhantes"
+              >
+                +{quantidadeSemelhantes - 1} semelhante{quantidadeSemelhantes > 2 ? "s" : ""}
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -99,7 +107,11 @@ const Produto = ({ produto, comparacao, aoSelecionar }: ProdutoProps) => {
           {produto.mercado}
           {produto.marca ? ` • ${produto.marca}` : ""}
         </p>
-        {produto.descricao && <p className="descricao">{produto.descricao}</p>}
+        {produto.descricao && (
+          <p className="descricao" title={produto.descricao}>
+            {produto.descricao}
+          </p>
+        )}
       </div>
 
       <div className="produto-precos">
@@ -108,13 +120,9 @@ const Produto = ({ produto, comparacao, aoSelecionar }: ProdutoProps) => {
           <p className="preco-original">{formatarMoeda(produto.preco)}</p>
         )}
         <p className="preco">
-          {precoValido ? `${formatarMoeda(precoFinal)}${sufixoUnidade}` : "Preço indisponível"}
+          {precoValido ? `${formatarMoeda(precoFinal)}${unidadeDisplay}` : "Preço indisponível"}
         </p>
-        {precoUnidadeBase && (
-          <p className="preco-unitario-base">
-            {formatarMoeda(precoUnidadeBase.precoBase)} / {precoUnidadeBase.unidadeBase}
-          </p>
-        )}
+        {/* Removido: preco-unitario-base */}
 
         {temMaisBaratoOutroMercado && (
           <p className="dica-comparador">

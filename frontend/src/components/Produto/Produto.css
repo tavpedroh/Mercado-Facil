@@ -126,6 +126,22 @@
   font-size: 0.82rem;
   color: #555;
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selo-semelhantes {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background-color: #f3e5f5;
+  color: #6a1b9a;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .produto .desconto {

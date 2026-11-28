@@ -16,6 +16,7 @@ export interface EstadoFiltros {
   apenasPromocoes: boolean;
   apenasAtivas: boolean;
   apenasFavoritos: boolean;
+  agruparSemelhantes: boolean;
   precoMin: string;
   precoMax: string;
 }
@@ -159,6 +160,17 @@ const Filtros = ({
             }
           />
           Favoritos{totalFavoritos > 0 ? ` (${totalFavoritos})` : ""}
+        </label>
+
+        <label className="checkbox-promocoes">
+          <input
+            type="checkbox"
+            checked={filtros.agruparSemelhantes}
+            onChange={(e) =>
+              onChange({ ...filtros, agruparSemelhantes: e.target.checked })
+            }
+          />
+          Agrupar semelhantes
         </label>
 
         {temFiltroAtivo && (

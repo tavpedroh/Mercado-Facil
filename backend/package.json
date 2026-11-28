@@ -7,6 +7,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "npm run build && node dist/scripts/seed.js",
+    "scrape": "npm run build && node dist/scripts/scrapeNovaFriburgo.js",
+    "scrape:dry": "npm run build && node dist/scripts/scrapeNovaFriburgo.js --dry-run",
     "test": "tsc -p tsconfig.test.json && node --test dist-tests/tests/*.test.js"
   },
   "keywords": [],

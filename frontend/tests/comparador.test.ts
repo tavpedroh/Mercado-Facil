@@ -4,6 +4,8 @@ import {
   formatarMoeda,
   calcularPrecoFinal,
   gerarChaveComparacao,
+  gerarChaveSemelhanca,
+  agruparProdutosSemelhantes,
   obterIdProduto,
   construirMapaComparacoes,
   calcularDistanciaKm,
@@ -116,5 +118,19 @@ describe("Comparador de Ofertas", () => {
     const rio: Coordenadas = { lat: -22.9068, lng: -43.1729 };
     const dist = calcularDistanciaKm(sp, rio);
     assert.ok(dist >= 350 && dist <= 365);
+  });
+
+  it("gerarChaveSemelhanca e agruparProdutosSemelhantes agrupam variações como 'Banana Prata' e 'Banana Prata Unidade'", () => {
+    const p1: Produto = { nome: "Banana Prata", preco: 9.99, categoria: "Alimentos", mercado: "Prezunic" };
+    const p2: Produto = { nome: "Banana Prata Unidade", preco: 2.0, categoria: "Alimentos", mercado: "Hortifruti" };
+    const p3: Produto = { nome: "Maçã Fuji", preco: 8.5, categoria: "Alimentos", mercado: "Prezunic" };
+
+    assert.strictEqual(gerarChaveSemelhanca(p1), gerarChaveSemelhanca(p2));
+    const grupos = agruparProdutosSemelhantes([p1, p2, p3]);
+    assert.strictEqual(grupos.length, 2);
+    const grupoBanana = grupos.find((g) => g.chave === "banana prata");
+    assert.ok(grupoBanana);
+    assert.strictEqual(grupoBanana.ofertas.length, 2);
+    assert.strictEqual(grupoBanana.principal.mercado, "Hortifruti");
   });
 });

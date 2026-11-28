@@ -5,6 +5,7 @@ import {
   calcularPrecoFinal,
   formatarMoeda,
   gerarChaveComparacao,
+  gerarChaveSemelhanca,
   obterIdProduto,
 } from "../../utils/comparador";
 import "./DetalhamentoProduto.css";
@@ -31,8 +32,13 @@ const DetalhamentoProduto = ({
   }, [aoFechar]);
 
   const chaveProduto = gerarChaveComparacao(produto);
+  const chaveSemelhanca = gerarChaveSemelhanca(produto);
   const outrasOfertas = todosOsProdutos
-    .filter((p) => gerarChaveComparacao(p) === chaveProduto)
+    .filter(
+      (p) =>
+        gerarChaveComparacao(p) === chaveProduto ||
+        gerarChaveSemelhanca(p) === chaveSemelhanca
+    )
     .sort((a, b) => calcularPrecoFinal(a) - calcularPrecoFinal(b));
 
   const ofertasParaMostrar = outrasOfertas.length > 0 ? outrasOfertas : [produto];

@@ -8,6 +8,9 @@
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "seed:backend": "npm --prefix backend run seed",
+    "scrape": "npm --prefix backend run scrape",
+    "scrape:dry": "npm --prefix backend run scrape:dry",
+    "scrape:niteroi:dry": "npm --prefix backend run build && node backend/dist/scripts/scrapeNovaFriburgo.js --cidade niteroi --dry-run",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
     "build": "npm run build:backend && npm run build:frontend",
@@ -19,6 +22,9 @@
     "ai:tasks": "node scripts/local-ai-manager.mjs tasks",
     "ai:generate": "node scripts/local-ai-manager.mjs generate --all",
     "ai:features:tasks": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json tasks",
-    "ai:features:generate": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json generate --all --concurrency 2"
+    "ai:features:generate": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json generate --all --concurrency 2",
+    "ai:scraper:generate": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json generate F6.1 F6.2 F6.3 F6.4 F6.5 --concurrency 2",
+    "ai:cidades:generate": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json generate F7.1 F7.2 F7.3 F7.4 F7.5 F7.6 --concurrency 2",
+    "ai:f8:generate": "node scripts/local-ai-manager.mjs --file tarefas-funcionalidades.json generate F8.1 F8.2 F8.3 F8.4 --concurrency 2"
   }
 }

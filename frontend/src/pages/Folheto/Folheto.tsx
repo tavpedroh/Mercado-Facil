@@ -44,6 +44,7 @@ const FILTROS_INICIAIS: EstadoFiltros = {
   apenasPromocoes: false,
   apenasAtivas: false,
   apenasFavoritos: false,
+  agruparSemelhantes: true,
   precoMin: "",
   precoMax: "",
 };
@@ -343,6 +344,7 @@ function Folheto() {
               categorias={categorias}
               categoriaFiltrada={filtros.categoria || null}
               comparacoes={comparacoes}
+              agruparSemelhantes={filtros.agruparSemelhantes}
               aoSelecionarProduto={setProdutoDetalhe}
             />
           </>
