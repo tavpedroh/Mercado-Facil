@@ -34,10 +34,17 @@ import {
   formatarMoeda,
 } from "../../utils/comparador";
 import { filtrarEOrdenarOfertas } from "../../utils/filtrosOfertas";
+import {
+  carregarCidadeSalva,
+  filtrarProdutosPorCidade,
+  obterMercadosDaCidade,
+  salvarCidade,
+} from "../../utils/seletorCidade";
 import "./Folheto.css";
 
 const FILTROS_INICIAIS: EstadoFiltros = {
   busca: "",
+  cidade: "",
   categoria: "",
   mercado: "",
   ordenar: "recentes",
@@ -70,7 +77,10 @@ function Folheto() {
   const [alertasDisparados, setAlertasDisparados] = useState<AlertaDisparado[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
-  const [filtros, setFiltros] = useState<EstadoFiltros>(FILTROS_INICIAIS);
+  const [filtros, setFiltros] = useState<EstadoFiltros>(() => ({
+    ...FILTROS_INICIAIS,
+    cidade: carregarCidadeSalva() ?? "",
+  }));
   const [produtoDetalhe, setProdutoDetalhe] = useState<Produto | null>(null);
 
   const [alertaTermo, setAlertaTermo] = useState("");
@@ -123,32 +133,46 @@ function Folheto() {
     }
   }, [hash]);
 
-  const comparacoes = useMemo(() => construirMapaComparacoes(produtos), [produtos]);
+  const produtosDaCidade = useMemo(
+    () => filtrarProdutosPorCidade(produtos, filtros.cidade || null),
+    [produtos, filtros.cidade]
+  );
+
+  const comparacoes = useMemo(
+    () => construirMapaComparacoes(produtosDaCidade),
+    [produtosDaCidade]
+  );
 
   const categorias = useMemo(
     () =>
       Array.from(
         new Set([
           ...categoriasApi.map((c) => c.nome),
-          ...produtos.map((p) => p.categoria || "Sem categoria"),
+          ...produtosDaCidade.map((p) => p.categoria || "Sem categoria"),
         ])
       ),
-    [categoriasApi, produtos]
+    [categoriasApi, produtosDaCidade]
   );
 
-  const mercadosDisponiveis = useMemo(
-    () =>
-      mercadosApi.length > 0
-        ? Array.from(new Set([...mercadosApi.map((m) => m.nome), ...produtos.map((p) => p.mercado)]))
-        : Array.from(new Set([...MERCADOS_PADRAO, ...produtos.map((p) => p.mercado)])),
-    [mercadosApi, produtos]
-  );
+  const mercadosDisponiveis = useMemo(() => {
+    if (filtros.cidade) {
+      return Array.from(
+        new Set([
+          ...obterMercadosDaCidade(filtros.cidade),
+          ...produtosDaCidade.map((p) => p.mercado),
+        ])
+      );
+    }
+    return mercadosApi.length > 0
+      ? Array.from(new Set([...mercadosApi.map((m) => m.nome), ...produtos.map((p) => p.mercado)]))
+      : Array.from(new Set([...MERCADOS_PADRAO, ...produtos.map((p) => p.mercado)]));
+  }, [filtros.cidade, mercadosApi, produtos, produtosDaCidade]);
 
   const produtosFiltrados = useMemo(() => {
     const precoMinNum = filtros.precoMin.trim() !== "" ? Number(filtros.precoMin) : undefined;
     const precoMaxNum = filtros.precoMax.trim() !== "" ? Number(filtros.precoMax) : undefined;
 
-    return filtrarEOrdenarOfertas(produtos, {
+    return filtrarEOrdenarOfertas(produtosDaCidade, {
       busca: filtros.busca,
       categoria: filtros.categoria || undefined,
       mercado: filtros.mercado || undefined,
@@ -160,7 +184,7 @@ function Folheto() {
       precoMax: precoMaxNum !== undefined && !Number.isNaN(precoMaxNum) ? precoMaxNum : undefined,
       ordenar: filtros.ordenar,
     });
-  }, [produtos, filtros, favoritosIds]);
+  }, [produtosDaCidade, filtros, favoritosIds]);
 
   const mercadosNoMapa = useMemo<MercadoNoMapa[]>(() => {
     return mercadosDisponiveis
@@ -197,6 +221,20 @@ function Folheto() {
     const encontrado = mercadosNoMapa.find((m) => m.nome === filtros.mercado);
     return encontrado?.coordenadas ?? COORDENADAS_PADRAO;
   }, [filtros.mercado, mercadosNoMapa]);
+
+  const handleChangeFiltros = useCallback((novosFiltros: EstadoFiltros) => {
+    setFiltros((prev) => {
+      if (prev.cidade !== novosFiltros.cidade) {
+        salvarCidade(novosFiltros.cidade || null);
+      }
+      return novosFiltros;
+    });
+  }, []);
+
+  const handleLimparFiltros = useCallback(() => {
+    salvarCidade(null);
+    setFiltros(FILTROS_INICIAIS);
+  }, []);
 
   const handleSelecionarMercadoNoMapa = useCallback((nomeMercado: string) => {
     setFiltros((prev) => ({ ...prev, mercado: nomeMercado }));
@@ -240,8 +278,8 @@ function Folheto() {
         mercados={mercadosDisponiveis}
         totalResultados={produtosFiltrados.length}
         totalFavoritos={totalFavoritos}
-        onChange={setFiltros}
-        onLimpar={() => setFiltros(FILTROS_INICIAIS)}
+        onChange={handleChangeFiltros}
+        onLimpar={handleLimparFiltros}
       />
 
       <main className="folheto-conteudo">
@@ -331,7 +369,7 @@ function Folheto() {
               !filtros.mercado &&
               !filtros.apenasFavoritos && (
                 <VitrineDestaques
-                  produtos={produtos}
+                  produtos={produtosDaCidade}
                   comparacoes={comparacoes}
                   aoSelecionarProduto={setProdutoDetalhe}
                 />
@@ -361,7 +399,7 @@ function Folheto() {
       {produtoDetalhe && (
         <DetalhamentoProduto
           produto={produtoDetalhe}
-          todosOsProdutos={produtos}
+          todosOsProdutos={produtosDaCidade}
           aoFechar={() => setProdutoDetalhe(null)}
         />
       )}

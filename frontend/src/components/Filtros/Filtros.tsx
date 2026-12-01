@@ -1,3 +1,4 @@
+import { CIDADES, type CidadeDisponivel } from "../../constants/mercados";
 import "./Filtros.css";
 
 export type OrdenacaoOfertas =
@@ -10,6 +11,7 @@ export type OrdenacaoOfertas =
 
 export interface EstadoFiltros {
   busca: string;
+  cidade: CidadeDisponivel | "";
   categoria: string;
   mercado: string;
   ordenar: OrdenacaoOfertas;
@@ -42,6 +44,7 @@ const Filtros = ({
 }: FiltrosProps) => {
   const temFiltroAtivo = Boolean(
     filtros.busca.trim() ||
+      filtros.cidade ||
       filtros.categoria ||
       filtros.mercado ||
       filtros.apenasPromocoes ||
@@ -63,6 +66,25 @@ const Filtros = ({
           value={filtros.busca}
           onChange={(e) => onChange({ ...filtros, busca: e.target.value })}
         />
+
+        <select
+          aria-label="Filtrar por cidade"
+          value={filtros.cidade}
+          onChange={(e) =>
+            onChange({
+              ...filtros,
+              cidade: e.target.value as CidadeDisponivel | "",
+              mercado: "",
+            })
+          }
+        >
+          <option value="">Todas as cidades</option>
+          {CIDADES.map((cidade) => (
+            <option key={cidade} value={cidade}>
+              {cidade}
+            </option>
+          ))}
+        </select>
 
         <select
           aria-label="Filtrar por categoria"
