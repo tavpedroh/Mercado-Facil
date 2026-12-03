@@ -29,7 +29,15 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/", (_req, res) => {
   res.json({
     mensagem: "API do Sistema Mercado Fácil está rodando!",
-    endpoints: ["/health", "/categorias", "/mercados", "/produtos", "/alertas", "/estatisticas/resumo"],
+    endpoints: [
+      "/health",
+      "/categorias",
+      "/mercados",
+      "/produtos",
+      "/alertas",
+      "/estatisticas/resumo",
+      "/estatisticas/analisar-promocao",
+    ],
   });
 });
 

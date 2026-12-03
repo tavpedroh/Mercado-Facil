@@ -124,3 +124,18 @@ npm run dev:frontend
 - `POST /produtos` — cadastra um produto validado com Zod
 - `PUT /produtos/:id` e `PATCH /produtos/:id` — atualiza um produto
 - `DELETE /produtos/:id` — remove um produto
+
+### Estatísticas e Promoções
+- `GET /estatisticas/resumo` — métricas gerais do catálogo, maiores descontos e ranking de mercados
+- `POST /estatisticas/analisar-promocao` — valida com Zod e analisa histórico de preços + detecção de falsa promoção (*"metade do dobro"*)
+
+## Time de Agentes IA Local (100% Gratuito)
+
+O repositório inclui um time multiagente de engenharia (`mf-lead`, `mf-auditor`, `mf-planner`, `mf-builder`, `mf-checker`) com fan-out paralelo, loop de qualidade (máx. 2 rodadas), aprovação humana e revisão semanal, rodando **100% grátis** via Skills no Antigravity ou IA local (`llama-server` / LM Studio / Ollama).
+
+**Instalação e uso em 3 passos:**
+1. Suba o servidor local (`llama-server` na porta `8080`, LM Studio na `1234` ou Ollama na `11434`).
+2. Confira o status: `npm.cmd run team:status`
+3. Rode uma tarefa: `npm.cmd run team:run -- "Sua tarefa" --layer backend --apply` (ou `team:audit` / `team:weekly` / `team:test`).
+
+Documentação completa em [`.agents/mercadofacil/README.md`](.agents/mercadofacil/README.md).

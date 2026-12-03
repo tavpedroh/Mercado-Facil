@@ -1,10 +1,13 @@
+import type { CidadeDisponivel } from "../constants/mercados.ts";
 import type { Produto } from "../types/produto.ts";
 import { calcularPrecoFinal, obterIdProduto } from "./comparador.ts";
+import { obterCidadeDoMercado } from "./seletorCidade.ts";
 
 export interface CriteriosFiltroOfertas {
   busca?: string;
   categoria?: string;
   mercado?: string;
+  cidade?: CidadeDisponivel | null;
   apenasPromocoes?: boolean;
   apenasAtivas?: boolean;
   apenasFavoritos?: boolean;
@@ -54,6 +57,10 @@ export function filtrarEOrdenarOfertas(
       }
 
       if (criterios.mercado && produto.mercado !== criterios.mercado) {
+        return false;
+      }
+
+      if (criterios.cidade && obterCidadeDoMercado(produto.mercado) !== criterios.cidade) {
         return false;
       }
 

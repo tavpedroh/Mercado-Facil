@@ -33,5 +33,16 @@ tarefas-funcionalidades.json
 tarefas-testes.json
 
 scripts/*
+!scripts/mf-agent-team.mjs
+!scripts/mf-agent-team.test.mjs
 
 encartes/*
+
+.agents/*
+!.agents/skills/
+!.agents/skills/mf-*/
+!.agents/skills/mf-*/SKILL.md
+!.agents/mercadofacil/
+!.agents/mercadofacil/team-memory.md
+!.agents/mercadofacil/runs.jsonl
+!.agents/mercadofacil/README.md

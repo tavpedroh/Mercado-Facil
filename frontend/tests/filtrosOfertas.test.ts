@@ -100,4 +100,23 @@ describe("F5.3 — Testes unitários de filtragem e ordenação avançada", () =
     assert.strictEqual(porNome[0].nome, "Avestruz");
     assert.strictEqual(originais[0].nome, "Zebra");
   });
+
+  it("filtra ofertas por cidade usando o mapeamento de mercados (F9.3 integrado)", () => {
+    const pNiteroi = criarProduto({ nome: "Café", mercado: "Prezunic" });
+    const pFriburgo = criarProduto({ nome: "Queijo", mercado: "Supermercado Serra Azul" });
+    const pDesconhecido = criarProduto({ nome: "Pão", mercado: "Mercado Desconhecido" });
+
+    assert.deepStrictEqual(
+      filtrarEOrdenarOfertas([pNiteroi, pFriburgo, pDesconhecido], { cidade: "Niterói - RJ" }),
+      [pNiteroi]
+    );
+    assert.deepStrictEqual(
+      filtrarEOrdenarOfertas([pNiteroi, pFriburgo, pDesconhecido], { cidade: "Nova Friburgo - RJ" }),
+      [pFriburgo]
+    );
+    assert.deepStrictEqual(
+      filtrarEOrdenarOfertas([pNiteroi, pFriburgo, pDesconhecido], { cidade: null }),
+      [pNiteroi, pFriburgo, pDesconhecido]
+    );
+  });
 });
