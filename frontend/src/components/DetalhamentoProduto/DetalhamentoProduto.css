@@ -44,7 +44,7 @@
 .dialog-categoria {
   font-size: 0.8rem;
   text-transform: uppercase;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
   font-weight: 700;
 }
 
@@ -84,9 +84,9 @@
 }
 
 .item-atual {
-  background-color: #e8f5e9 !important;
+  background-color: var(--cor-primaria-suave) !important;
   border-color: #a5d6a7 !important;
-  border-left: 4px solid #2e7d32 !important;
+  border-left: 4px solid var(--cor-primaria-escura) !important;
 }
 
 .mercado-nome {
@@ -95,7 +95,7 @@
 }
 
 .tag-melhor {
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
   font-size: 0.8rem;
   margin-left: 6px;
 }
@@ -103,7 +103,7 @@
 .mercado-preco {
   margin-top: 0.2rem;
   font-size: 0.95rem;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
 }
 
 .preco-riscado {
@@ -117,7 +117,7 @@
   padding: 0.45rem 0.75rem;
   border-radius: 6px;
   border: none;
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   color: #fff;
   font-weight: 600;
   font-size: 0.85rem;
@@ -126,5 +126,5 @@
 }
 
 .btn-dialog-add:hover {
-  background-color: #388e3c;
+  background-color: var(--cor-primaria-hover);
 }

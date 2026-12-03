@@ -5,12 +5,24 @@ const coordenadasSchema = z.object({
   lng: z.number().min(-180, "Longitude deve estar entre -180 e 180.").max(180, "Longitude deve estar entre -180 e 180."),
 });
 
+const DATA_IMAGE_REGEX = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const logoUrlSchema = z
+  .union([
+    z.url("URL do logo inválida."),
+    z
+      .string()
+      .max(350_000, "Logo enviado excede o limite permitido (350 KB em base64).")
+      .regex(DATA_IMAGE_REGEX, "Formato de imagem do logo inválido."),
+    z.literal(""),
+  ])
+  .optional();
+
 export const criarMercadoSchema = z.object({
   nome: z.string().trim().min(2, "Nome deve ter pelo menos 2 caracteres.").max(120),
   endereco: z.string().trim().max(240).optional(),
   telefone: z.string().trim().max(30).optional(),
   horarioFuncionamento: z.string().trim().max(120).optional(),
-  logoUrl: z.url("URL do logo inválida.").optional().or(z.literal("")),
+  logoUrl: logoUrlSchema,
   coordenadas: coordenadasSchema.optional(),
 });
 

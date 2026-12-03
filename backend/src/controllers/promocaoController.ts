@@ -5,7 +5,7 @@ import {
   calcularResumoHistorico,
   detectarFalsaPromocao,
 } from "../utils/historicoPrecos";
-import type { AnalisarPromocaoInput } from "../validators/promocaoValidator";
+import { analisarPromocaoSchema, type AnalisarPromocaoInput } from "../validators/promocaoValidator";
 
 export function montarAnalisePromocao(input: AnalisarPromocaoInput) {
   const desconto = input.descontoAnunciado ?? 0;
@@ -27,7 +27,8 @@ export function montarAnalisePromocao(input: AnalisarPromocaoInput) {
 
 export function analisarPromocao(req: Request, res: Response, next: NextFunction): void {
   try {
-    const resultado = montarAnalisePromocao(req.body as AnalisarPromocaoInput);
+    const dadosValidados = analisarPromocaoSchema.parse(req.body);
+    const resultado = montarAnalisePromocao(dadosValidados);
     res.json(resultado);
   } catch (err) {
     next(err);

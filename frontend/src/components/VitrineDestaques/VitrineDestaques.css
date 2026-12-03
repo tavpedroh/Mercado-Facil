@@ -4,19 +4,22 @@
 
 .titulo-destaques {
   font-size: 1.4rem;
+  font-weight: 800;
   margin: 0 0 0.85rem;
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
 }
 
 .palco-deslizante {
   display: flex;
-  gap: 1rem;
+  gap: 1.15rem;
   overflow-x: auto;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
+  padding: 0.35rem 0.25rem 0.85rem;
 }
 
 .palco-deslizante > * {
-  flex: 0 0 auto;
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 0;
 }

@@ -1,7 +1,13 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Input from "../Input/Input";
 import Select from "../Select/Select";
-import { CATEGORIAS as CATEGORIAS_PADRAO, MERCADOS as MERCADOS_PADRAO } from "../../constants/mercados";
+import {
+  CATEGORIAS as CATEGORIAS_PADRAO,
+  CIDADES,
+  MERCADOS as MERCADOS_PADRAO,
+  MERCADOS_POR_CIDADE,
+  type CidadeDisponivel,
+} from "../../constants/mercados";
 import { cadastrarProduto, listarCategorias, listarMercados } from "../../services/api";
 import {
   UNIDADES_PRODUTO,
@@ -10,6 +16,7 @@ import {
   type UnidadeProduto,
 } from "../../types/produto";
 import { formatarMoeda } from "../../utils/comparador";
+import { converterImagemParaDataUrl } from "../../utils/imagemUpload";
 import "./FormularioCadastro.css";
 
 const ESTADO_INICIAL = {
@@ -19,14 +26,19 @@ const ESTADO_INICIAL = {
   unidade: "un" as UnidadeProduto,
   preco: "",
   desconto: "",
+  cidade: "" as CidadeDisponivel | "",
   categoria: "",
   mercado: "",
+  codigoBarras: "",
+  validadeOferta: "",
+  imagemUrl: "",
 };
 
 const FormularioProduto = () => {
   const [formData, setFormData] = useState(ESTADO_INICIAL);
   const [categoriasApi, setCategoriasApi] = useState<Categoria[]>([]);
   const [mercadosApi, setMercadosApi] = useState<Mercado[]>([]);
+  const [processandoImagem, setProcessandoImagem] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [feedback, setFeedback] = useState<{ tipo: "sucesso" | "erro"; mensagem: string } | null>(
     null
@@ -46,17 +58,45 @@ const FormularioProduto = () => {
     return () => controller.abort();
   }, []);
 
-  const opcoesCategorias =
-    categoriasApi.length > 0 ? categoriasApi.map((c) => c.nome) : CATEGORIAS_PADRAO;
-  const opcoesMercados =
-    mercadosApi.length > 0 ? mercadosApi.map((m) => m.nome) : MERCADOS_PADRAO;
+  const opcoesCategorias = Array.from(
+    new Set([...CATEGORIAS_PADRAO, ...categoriasApi.map((c) => c.nome)])
+  );
+
+  const opcoesMercados = formData.cidade
+    ? Array.from(
+        new Set([
+          ...Object.keys(MERCADOS_POR_CIDADE[formData.cidade]),
+          ...mercadosApi.map((m) => m.nome),
+        ])
+      )
+    : Array.from(new Set([...mercadosApi.map((m) => m.nome), ...MERCADOS_PADRAO]));
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "cidade" ? { mercado: "" } : {}),
     }));
+  };
+
+  const handleArquivoImagem = async (e: ChangeEvent<HTMLInputElement>) => {
+    const arquivo = e.target.files?.[0];
+    if (!arquivo) return;
+    setFeedback(null);
+    setProcessandoImagem(true);
+    try {
+      const dataUrl = await converterImagemParaDataUrl(arquivo);
+      setFormData((prev) => ({ ...prev, imagemUrl: dataUrl }));
+    } catch (error) {
+      setFeedback({
+        tipo: "erro",
+        mensagem: error instanceof Error ? error.message : "Erro ao carregar imagem.",
+      });
+    } finally {
+      setProcessandoImagem(false);
+      e.target.value = "";
+    }
   };
 
   const precoNumero = Number.parseFloat(formData.preco);
@@ -99,6 +139,9 @@ const FormularioProduto = () => {
         categoria: formData.categoria,
         mercado: formData.mercado,
         mercadoId: mercadoVinculado?._id,
+        codigoBarras: formData.codigoBarras.trim() || undefined,
+        validadeOferta: formData.validadeOferta || undefined,
+        imagemUrl: formData.imagemUrl.trim() || undefined,
       });
 
       setFeedback({ tipo: "sucesso", mensagem: "Produto cadastrado com sucesso!" });
@@ -145,7 +188,7 @@ const FormularioProduto = () => {
         name="descricao"
         value={formData.descricao}
         onChange={handleChange}
-        placeholder="Detalhes opcionais (peso, validade)"
+        placeholder="Detalhes opcionais (peso, sabor)"
       />
       <Select
         label="Unidade"
@@ -185,7 +228,14 @@ const FormularioProduto = () => {
       )}
 
       <Select
-        label="Categoria"
+        label="Cidade (alinhada ao scraper — opcional)"
+        name="cidade"
+        options={CIDADES}
+        value={formData.cidade}
+        onChange={handleChange}
+      />
+      <Select
+        label="Categoria (padrão do scraper)"
         name="categoria"
         options={opcoesCategorias}
         value={formData.categoria}
@@ -201,7 +251,55 @@ const FormularioProduto = () => {
         required
       />
 
-      <button type="submit" disabled={enviando}>
+      <Input
+        label="Código de Barras EAN (opcional, 8 a 14 dígitos)"
+        name="codigoBarras"
+        value={formData.codigoBarras}
+        onChange={handleChange}
+        placeholder="Ex: 7891000100103"
+      />
+      <Input
+        label="Validade da Oferta (opcional)"
+        name="validadeOferta"
+        type="date"
+        value={formData.validadeOferta}
+        onChange={handleChange}
+      />
+
+      <div className="campo-imagem-grupo">
+        <Input
+          label="Imagem do Produto (URL ou envio abaixo)"
+          name="imagemUrl"
+          value={formData.imagemUrl}
+          onChange={handleChange}
+          placeholder="https://... ou envie um arquivo abaixo"
+        />
+
+        <label className="input-file-label">
+          <span>{processandoImagem ? "Processando imagem..." : "Selecionar imagem do computador"}</span>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleArquivoImagem}
+            disabled={processandoImagem}
+          />
+        </label>
+
+        {formData.imagemUrl && (
+          <div className="preview-imagem-box">
+            <img src={formData.imagemUrl} alt="Prévia do produto" className="preview-imagem" />
+            <button
+              type="button"
+              className="btn-remover-imagem"
+              onClick={() => setFormData((prev) => ({ ...prev, imagemUrl: "" }))}
+            >
+              Remover imagem
+            </button>
+          </div>
+        )}
+      </div>
+
+      <button type="submit" disabled={enviando || processandoImagem}>
         {enviando ? "Cadastrando..." : "Cadastrar Produto"}
       </button>
     </form>

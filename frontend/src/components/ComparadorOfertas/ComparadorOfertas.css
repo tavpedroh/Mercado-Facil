@@ -10,7 +10,7 @@
 .comparador-cabecalho h2 {
   margin: 0;
   font-size: 1.3rem;
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
 }
 
 .comparador-cabecalho p {
@@ -52,8 +52,8 @@
   flex-shrink: 0;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  background-color: #e8f5e9;
-  color: #1b5e20;
+  background-color: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -77,8 +77,8 @@
 }
 
 .comparador-lista-precos li.oferta-campea {
-  background-color: #e8f5e9;
-  color: #1b5e20;
+  background-color: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
   font-weight: 600;
 }
 
@@ -86,7 +86,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   border: none;
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   color: #ffffff;
   font-weight: 600;
   font-size: 0.88rem;
@@ -94,5 +94,5 @@
 }
 
 .btn-comparador-add:hover {
-  background-color: #43a047;
+  background-color: var(--cor-primaria-hover);
 }

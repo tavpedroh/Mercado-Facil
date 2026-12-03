@@ -6,6 +6,18 @@ const booleanQuerySchema = z
   .enum(["true", "false"])
   .transform((val) => val === "true");
 
+const DATA_IMAGE_REGEX = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const imagemUrlSchema = z
+  .union([
+    z.url("URL da imagem inválida."),
+    z
+      .string()
+      .max(350_000, "Imagem enviada excede o limite permitido (350 KB em base64).")
+      .regex(DATA_IMAGE_REGEX, "Formato de imagem inválido."),
+    z.literal(""),
+  ])
+  .optional();
+
 const produtoCamposBase = {
   nome: z.string().trim().min(2, "Nome deve ter pelo menos 2 caracteres.").max(150),
   descricao: z.string().trim().max(500).optional(),
@@ -16,7 +28,7 @@ const produtoCamposBase = {
   categoria: z.string().trim().min(2, "Categoria é obrigatória.").max(80),
   mercado: z.string().trim().min(2, "Nome do mercado deve ter pelo menos 2 caracteres.").max(120).optional(),
   mercadoId: objectIdSchema.optional(),
-  imagemUrl: z.url("URL da imagem inválida.").optional().or(z.literal("")),
+  imagemUrl: imagemUrlSchema,
   codigoBarras: z
     .string()
     .trim()
@@ -67,6 +79,18 @@ export const listarProdutosQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
 });
 
+export const extrairEncarteSchema = z.object({
+  mercado: z.string().trim().min(2, "Informe o nome do mercado do encarte.").max(120),
+  imagemBase64: z
+    .string()
+    .max(900_000, "Imagem do encarte excede o limite permitido (900 KB em base64).")
+    .regex(
+      /^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/,
+      "Envie uma imagem válida em base64 (PNG, JPG ou WebP)."
+    ),
+});
+
 export type CriarProdutoInput = z.infer<typeof criarProdutoSchema>;
 export type AtualizarProdutoInput = z.infer<typeof atualizarProdutoSchema>;
 export type ListarProdutosQuery = z.infer<typeof listarProdutosQuerySchema>;
+export type ExtrairEncarteInput = z.infer<typeof extrairEncarteSchema>;

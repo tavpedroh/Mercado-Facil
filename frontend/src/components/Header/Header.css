@@ -1,12 +1,18 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-  background-color: #4caf50;
-  padding: 1rem 2rem;
-  color: white;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.96), rgba(37, 99, 235, 0.95));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0.9rem 2rem;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
 }
 
 .titulo-link {
@@ -16,8 +22,9 @@
 
 .titulo {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .navegacao ul {
@@ -31,12 +38,12 @@
 }
 
 .navegacao a {
-  color: white;
+  color: rgba(255, 255, 255, 0.92);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
   padding-bottom: 0.2rem;
   border-bottom: 2px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, color 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -44,7 +51,8 @@
 
 .navegacao a:hover,
 .navegacao a.ativo {
-  border-bottom-color: white;
+  color: #ffffff;
+  border-bottom-color: #fb923c;
 }
 
 .badge-lista {
@@ -53,25 +61,32 @@
   justify-content: center;
   min-width: 20px;
   height: 20px;
-  padding: 0 0.35rem;
+  padding: 0 0.4rem;
   border-radius: 999px;
-  background-color: #ffffff;
-  color: #2e7d32;
-  font-size: 0.78rem;
+  background-color: var(--cor-destaque);
+  color: #ffffff;
+  font-size: 0.76rem;
   font-weight: 700;
 }
 
 .select-cadastro {
-  background-color: #2e7d32;
+  background-color: rgba(15, 23, 42, 0.28);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   padding: 0.45rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.92rem;
-  font-weight: 500;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.select-cadastro option {
+  color: var(--cor-texto);
+  background-color: var(--cor-superficie);
 }
 
 .select-cadastro:hover {
-  background-color: #1b5e20;
+  background-color: rgba(15, 23, 42, 0.45);
+  border-color: rgba(255, 255, 255, 0.7);
 }

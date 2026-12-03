@@ -13,6 +13,8 @@ interface ListaProdutosPorCategoriaProps {
   categoriaFiltrada: string | null;
   comparacoes?: Map<string, ComparacaoOferta>;
   agruparSemelhantes?: boolean;
+  limitePorCategoria?: number;
+  limiteCategorias?: number;
   aoSelecionarProduto?: (produto: ProdutoType) => void;
 }
 
@@ -22,16 +24,21 @@ const ListaProdutosPorCategoria = ({
   categoriaFiltrada,
   comparacoes,
   agruparSemelhantes = false,
+  limitePorCategoria,
+  limiteCategorias,
   aoSelecionarProduto,
 }: ListaProdutosPorCategoriaProps) => {
   const categoriasParaExibir = categoriaFiltrada ? [categoriaFiltrada] : categorias;
   
-  const secoesVisiveis = categoriasParaExibir
+  const todasSecoes = categoriasParaExibir
     .map((categoria) => ({
       categoria,
       itens: produtos.filter((p) => (p.categoria || "Sem categoria") === categoria),
     }))
     .filter((secao) => secao.itens.length > 0);
+
+  const secoesVisiveis =
+    typeof limiteCategorias === "number" ? todasSecoes.slice(0, limiteCategorias) : todasSecoes;
 
   if (secoesVisiveis.length === 0) {
     return (
@@ -45,8 +52,14 @@ const ListaProdutosPorCategoria = ({
     <div className="lista-categorias">
       {secoesVisiveis.map(({ categoria, itens }) => {
         const totalItens = itens.length;
-        const grupos = agruparSemelhantes ? agruparProdutosSemelhantes(itens) : null;
-        const cardsVisiveis = grupos ? grupos.length : totalItens;
+        const gruposCompletos = agruparSemelhantes ? agruparProdutosSemelhantes(itens) : null;
+        const grupos =
+          gruposCompletos && typeof limitePorCategoria === "number"
+            ? gruposCompletos.slice(0, limitePorCategoria)
+            : gruposCompletos;
+        const itensExibidos =
+          typeof limitePorCategoria === "number" ? itens.slice(0, limitePorCategoria) : itens;
+        const cardsVisiveis = grupos ? grupos.length : itensExibidos.length;
 
         // Regra: 6 ou mais cards visíveis -> classe 'duas-linhas'
         const useDuasLinhas = cardsVisiveis >= 6;
@@ -65,7 +78,7 @@ const ListaProdutosPorCategoria = ({
                       aoSelecionar={aoSelecionarProduto}
                     />
                   ))
-                : itens.map((produto, index) => (
+                : itensExibidos.map((produto, index) => (
                     <Produto
                       key={produto._id ?? `${produto.nome}-${produto.mercado}-${index}`}
                       produto={produto}

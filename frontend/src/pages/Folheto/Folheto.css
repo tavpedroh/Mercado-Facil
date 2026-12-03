@@ -64,10 +64,10 @@
 }
 
 .metrica-card {
-  background-color: #f4faf4;
-  border: 1px solid #dcedc8;
-  border-radius: 8px;
-  padding: 0.65rem 0.85rem;
+  background-color: var(--cor-primaria-suave);
+  border: 1px solid var(--cor-primaria-borda);
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -80,15 +80,15 @@
 
 .metrica-card strong {
   font-size: 1.15rem;
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
 }
 
 .alertas-disparados-box {
-  background-color: #e8f5e9;
-  border-left: 4px solid #4caf50;
+  background-color: var(--cor-primaria-suave);
+  border-left: 4px solid var(--cor-primaria);
   border-radius: 6px;
   padding: 0.65rem 0.9rem;
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
   font-size: 0.9rem;
 }
 
@@ -128,7 +128,7 @@
   padding: 0.45rem 0.9rem;
   border: none;
   border-radius: 8px;
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -140,6 +140,79 @@
 }
 
 .feedback-alerta {
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
   font-weight: 500;
+}
+
+.painel-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--cor-borda);
+  padding-bottom: 0.65rem;
+}
+
+.aba-btn {
+  padding: 0.48rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.aba-btn:hover {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria-escura);
+}
+
+.aba-btn.ativa {
+  background-color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: #ffffff;
+}
+
+.painel-comparador-embutido .comparador-ofertas {
+  padding: 0.25rem 0 0;
+  margin: 0;
+  box-shadow: none;
+  border: none;
+}
+
+.secao-ver-todos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 2rem 2rem;
+  text-align: center;
+}
+
+.secao-ver-todos p {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+}
+
+.btn-ver-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.4rem;
+  border-radius: 10px;
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: var(--sombra-card);
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-ver-todos:hover {
+  background-color: var(--cor-primaria-hover);
+  transform: translateY(-1px);
 }

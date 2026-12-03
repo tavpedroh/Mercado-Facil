@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import Header from "../../components/Header/Header";
 import VitrineDestaques from "../../components/VitrineDestaques/VitrineDestaques";
 import Filtros, { type EstadoFiltros } from "../../components/Filtros/Filtros";
@@ -87,6 +87,7 @@ function Folheto() {
   const [alertaPreco, setAlertaPreco] = useState("");
   const [salvandoAlerta, setSalvandoAlerta] = useState(false);
   const [feedbackAlerta, setFeedbackAlerta] = useState<string | null>(null);
+  const [abaPainel, setAbaPainel] = useState<"resumo" | "comparador">("resumo");
 
   const carregarDados = useCallback(async (signal?: AbortSignal) => {
     setCarregando(true);
@@ -294,73 +295,104 @@ function Folheto() {
           </div>
         ) : (
           <>
-            {(estatisticas || alertasDisparados.length > 0) && (
-              <section className="painel-insights" aria-label="Resumo de economia e alertas">
-                {estatisticas && (
-                  <div className="insights-metricas">
-                    <div className="metrica-card">
-                      <span>Ofertas ativas</span>
-                      <strong>{estatisticas.totalOfertasAtivas}</strong>
-                    </div>
-                    <div className="metrica-card">
-                      <span>Desconto médio</span>
-                      <strong>{estatisticas.descontoMedio}%</strong>
-                    </div>
-                    {mercadoDestaque && (
-                      <div className="metrica-card">
-                        <span>Destaque em descontos</span>
-                        <strong>{mercadoDestaque.mercado}</strong>
+            {(estatisticas || alertasDisparados.length > 0 || (!filtros.mercado && comparacoes.size > 0)) && (
+              <section className="painel-insights" aria-label="Resumo de economia, alertas e comparador">
+                <div className="painel-abas" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={abaPainel === "resumo"}
+                    className={`aba-btn ${abaPainel === "resumo" ? "ativa" : ""}`}
+                    onClick={() => setAbaPainel("resumo")}
+                  >
+                    Resumo & Alertas
+                  </button>
+                  {!filtros.mercado && comparacoes.size > 0 && (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={abaPainel === "comparador"}
+                      className={`aba-btn ${abaPainel === "comparador" ? "ativa" : ""}`}
+                      onClick={() => setAbaPainel("comparador")}
+                    >
+                      Comparador de Preços ({comparacoes.size})
+                    </button>
+                  )}
+                </div>
+
+                {abaPainel === "resumo" ? (
+                  <>
+                    {estatisticas && (
+                      <div className="insights-metricas">
+                        <div className="metrica-card">
+                          <span>Ofertas ativas</span>
+                          <strong>{estatisticas.totalOfertasAtivas}</strong>
+                        </div>
+                        <div className="metrica-card">
+                          <span>Desconto médio</span>
+                          <strong>{estatisticas.descontoMedio}%</strong>
+                        </div>
+                        {mercadoDestaque && (
+                          <div className="metrica-card">
+                            <span>Destaque em descontos</span>
+                            <strong>{mercadoDestaque.mercado}</strong>
+                          </div>
+                        )}
+                        <div className="metrica-card">
+                          <span>Alertas atingidos</span>
+                          <strong>{alertasDisparados.length}</strong>
+                        </div>
                       </div>
                     )}
-                    <div className="metrica-card">
-                      <span>Alertas atingidos</span>
-                      <strong>{alertasDisparados.length}</strong>
-                    </div>
+
+                    {alertasDisparados.length > 0 && (
+                      <div className="alertas-disparados-box">
+                        <strong>Alertas de preço atingidos:</strong>
+                        <ul>
+                          {alertasDisparados.slice(0, 3).map((item) => (
+                            <li key={item.alerta._id}>
+                              <span>
+                                {item.alerta.termoProduto} (alvo{" "}
+                                {formatarMoeda(item.alerta.precoAlvo)})
+                              </span>
+                              <strong>
+                                Melhor oferta: {formatarMoeda(item.melhorPreco)}
+                              </strong>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <form className="form-alerta-rapido" onSubmit={(e) => void handleCriarAlerta(e)}>
+                      <span>Criar alerta de preço-alvo:</span>
+                      <input
+                        type="text"
+                        placeholder="Ex.: Arroz 5kg"
+                        value={alertaTermo}
+                        onChange={(e) => setAlertaTermo(e.target.value)}
+                        aria-label="Produto para alerta de preço"
+                      />
+                      <input
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Preço-alvo R$"
+                        value={alertaPreco}
+                        onChange={(e) => setAlertaPreco(e.target.value)}
+                        aria-label="Preço-alvo em reais"
+                      />
+                      <button type="submit" disabled={salvandoAlerta}>
+                        {salvandoAlerta ? "Salvando..." : "Criar alerta"}
+                      </button>
+                      {feedbackAlerta && <small className="feedback-alerta">{feedbackAlerta}</small>}
+                    </form>
+                  </>
+                ) : (
+                  <div className="painel-comparador-embutido">
+                    <ComparadorOfertas comparacoes={Array.from(comparacoes.values())} />
                   </div>
                 )}
-
-                {alertasDisparados.length > 0 && (
-                  <div className="alertas-disparados-box">
-                    <strong>Alertas de preço atingidos:</strong>
-                    <ul>
-                      {alertasDisparados.slice(0, 3).map((item) => (
-                        <li key={item.alerta._id}>
-                          <span>
-                            {item.alerta.termoProduto} (alvo{" "}
-                            {formatarMoeda(item.alerta.precoAlvo)})
-                          </span>
-                          <strong>
-                            Melhor oferta: {formatarMoeda(item.melhorPreco)}
-                          </strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <form className="form-alerta-rapido" onSubmit={(e) => void handleCriarAlerta(e)}>
-                  <span>Criar alerta de preço-alvo:</span>
-                  <input
-                    type="text"
-                    placeholder="Ex.: Arroz 5kg"
-                    value={alertaTermo}
-                    onChange={(e) => setAlertaTermo(e.target.value)}
-                    aria-label="Produto para alerta de preço"
-                  />
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    placeholder="Preço-alvo R$"
-                    value={alertaPreco}
-                    onChange={(e) => setAlertaPreco(e.target.value)}
-                    aria-label="Preço-alvo em reais"
-                  />
-                  <button type="submit" disabled={salvandoAlerta}>
-                    {salvandoAlerta ? "Salvando..." : "Criar alerta"}
-                  </button>
-                  {feedbackAlerta && <small className="feedback-alerta">{feedbackAlerta}</small>}
-                </form>
               </section>
             )}
 
@@ -374,17 +406,33 @@ function Folheto() {
                   aoSelecionarProduto={setProdutoDetalhe}
                 />
               )}
-            {!filtros.mercado && comparacoes.size > 0 && (
-              <ComparadorOfertas comparacoes={Array.from(comparacoes.values())} />
-            )}
+
             <ListaProdutosPorCategoria
               produtos={produtosFiltrados}
               categorias={categorias}
               categoriaFiltrada={filtros.categoria || null}
               comparacoes={comparacoes}
               agruparSemelhantes={filtros.agruparSemelhantes}
+              limitePorCategoria={
+                !filtros.busca && !filtros.categoria && !filtros.mercado ? 4 : undefined
+              }
+              limiteCategorias={
+                !filtros.busca && !filtros.categoria && !filtros.mercado ? 3 : undefined
+              }
               aoSelecionarProduto={setProdutoDetalhe}
             />
+
+            {produtosFiltrados.length > 0 && (
+              <div className="secao-ver-todos">
+                <p>
+                  Exibindo uma seleção rápida na página inicial. Confira o catálogo completo com
+                  todos os {produtosFiltrados.length} produtos disponíveis.
+                </p>
+                <Link to="/produtos" className="btn-ver-todos">
+                  Ver todos os produtos ({produtosFiltrados.length}) →
+                </Link>
+              </div>
+            )}
           </>
         )}
       </main>

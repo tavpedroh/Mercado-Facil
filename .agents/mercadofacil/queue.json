@@ -1,0 +1,35 @@
+[
+  {
+    "id": "D3",
+    "status": "pending",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Adicionar filtro por cidade na interface do folheto usando obterCidadeDoMercado e carregarCidadeSalva de seletorCidade.ts",
+    "files": [
+      "frontend/src/utils/seletorCidade.ts",
+      "frontend/src/utils/filtrosOfertas.ts"
+    ]
+  },
+  {
+    "id": "D4",
+    "status": "pending",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Adicionar função analisarPromocao no cliente de API do frontend chamando POST /estatisticas/analisar-promocao com teste unitário",
+    "files": [
+      "frontend/src/services/api.ts",
+      "frontend/tests/api.test.ts"
+    ]
+  },
+  {
+    "id": "D5",
+    "status": "pending",
+    "layer": "backend",
+    "apply": false,
+    "task": "Auditar resiliência e tratamento de erros em coletorCidadesService.ts e vtexParser.ts",
+    "files": [
+      "backend/src/scrapers/coletorCidadesService.ts",
+      "backend/src/scrapers/parsers/vtexParser.ts"
+    ]
+  }
+]

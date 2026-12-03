@@ -12,7 +12,7 @@
 .formulario-cadastro h2 {
   margin-top: 0;
   margin-bottom: 1.5rem;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
 }
 
 .campos-coordenadas {
@@ -33,7 +33,7 @@
   font-size: 1rem;
   font-weight: 600;
   color: #ffffff;
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -41,7 +41,7 @@
 }
 
 .formulario-cadastro button[type="submit"]:hover:not(:disabled) {
-  background-color: #43a047;
+  background-color: var(--cor-primaria-hover);
 }
 
 .formulario-cadastro button[type="submit"]:disabled {
@@ -52,7 +52,7 @@
 .previa-preco {
   margin: -0.5rem 0 1rem;
   font-size: 0.95rem;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
 }
 
 .feedback {
@@ -63,8 +63,8 @@
 }
 
 .feedback-sucesso {
-  background-color: #e8f5e9;
-  color: #1b5e20;
+  background-color: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
   border: 1px solid #a5d6a7;
 }
 
@@ -72,4 +72,67 @@
   background-color: #ffebee;
   color: #b71c1c;
   border: 1px solid #ef9a9a;
+}
+
+.campo-imagem-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--cor-primaria-borda);
+  background-color: var(--cor-primaria-suave);
+  margin-bottom: 1rem;
+}
+
+.input-file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-primaria);
+  color: var(--cor-primaria-escura);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.input-file-label:hover {
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+}
+
+.input-file-label input[type="file"] {
+  display: none;
+}
+
+.preview-imagem-box {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.preview-imagem {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background-color: #ffffff;
+}
+
+.btn-remover-imagem {
+  padding: 0.4rem 0.7rem !important;
+  width: auto !important;
+  margin-top: 0 !important;
+  font-size: 0.82rem !important;
+  background-color: #64748b !important;
+}
+
+.btn-remover-imagem:hover {
+  background-color: #475569 !important;
 }

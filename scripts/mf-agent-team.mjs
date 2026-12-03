@@ -232,7 +232,7 @@ async function discoverLocalAI() {
   return null;
 }
 
-async function callLocalAgent(endpoint, agentName, userContent, temperature = 0.2) {
+async function callLocalAgent(endpoint, agentName, userContent, temperature = 0.2, maxTokens = 1400) {
   const systemPrompt = readSkillPrompt(agentName);
   const headers = { "Content-Type": "application/json" };
   if (process.env.LLAMA_API_KEY) {
@@ -245,7 +245,7 @@ async function callLocalAgent(endpoint, agentName, userContent, temperature = 0.
     body: JSON.stringify({
       model: endpoint.modelId,
       temperature,
-      max_tokens: 1400,
+      max_tokens: maxTokens,
       chat_template_kwargs: { enable_thinking: false },
       messages: [
         { role: "system", content: systemPrompt },
@@ -378,6 +378,18 @@ async function runWeeklyReview(endpoint) {
   console.log("\n" + proposal + "\n");
 }
 
+function getRealGitDiff(appliedFiles) {
+  if (!appliedFiles || appliedFiles.length === 0) return "(nenhum arquivo aplicado)";
+  try {
+    const quoted = appliedFiles.map((f) => `"${f}"`).join(" ");
+    const diff = execSync(`git diff -- ${quoted}`, { cwd: ROOT_DIR, encoding: "utf-8", stdio: "pipe" }).trim();
+    if (!diff) return "(arquivos aplicados sem diff visível ou arquivos novos não rastreados)";
+    return diff.length > 4000 ? `${diff.slice(0, 4000)}\n...[diff truncado]` : diff;
+  } catch {
+    return "(não foi possível obter git diff)";
+  }
+}
+
 async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
   const endpoint = await discoverLocalAI();
   if (!endpoint) {
@@ -388,7 +400,7 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
     process.exit(1);
   }
 
-  console.log(`\n[IA Local Gratuita v3] Conectado em ${endpoint.baseUrl} (modelo: ${endpoint.modelId})`);
+  console.log(`\n[IA Local Gratuita v3.1] Conectado em ${endpoint.baseUrl} (modelo: ${endpoint.modelId})`);
   const memory = readTeamMemory();
   const resolvedFiles = files && files.length > 0 ? files : autoDiscoverContextFiles(task, layer);
   console.log(`[Contexto] Arquivos carregados (${files?.length ? "manual" : "auto"}): ${resolvedFiles.join(", ")}`);
@@ -401,9 +413,14 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
     console.log("\n[mf-auditor]\n" + auditorOut);
   } else {
     console.log("\n--- [FAN-OUT PARALELO] mf-auditor || mf-planner ---");
+    const plannerPrompt = [
+      `Pedido: ${task}`,
+      `Arquivos reais existentes no repositório (USE EXATAMENTE estes caminhos; não invente pastas novas): ${resolvedFiles.join(", ")}`,
+      `Memória do time:\n${memory}`,
+    ].join("\n\n");
     [auditorOut, plannerOut] = await Promise.all([
       callLocalAgent(endpoint, "mf-auditor", `Pedido: ${task}\n\nArquivos:\n${filesContext}`),
-      callLocalAgent(endpoint, "mf-planner", `Pedido: ${task}\n\nMemória do time:\n${memory}`),
+      callLocalAgent(endpoint, "mf-planner", plannerPrompt),
     ]);
     console.log("\n[mf-auditor]\n" + auditorOut);
     console.log("\n[mf-planner]\n" + plannerOut);
@@ -435,7 +452,7 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
         .filter(Boolean)
         .join("\n\n");
 
-      builderOut = await callLocalAgent(endpoint, "mf-builder", builderInput);
+      builderOut = await callLocalAgent(endpoint, "mf-builder", builderInput, 0.2, apply ? 3200 : 1400);
       console.log("\n[mf-builder]\n" + builderOut);
 
       if (apply) {
@@ -454,11 +471,19 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
       .map((r) => `- ${r.cmd}: ${r.ok ? "OK" : "FALHOU"}\n${r.output}`)
       .join("\n");
 
+    const realDiff = apply ? getRealGitDiff(appliedFiles) : "";
+    const applyNotice = apply
+      ? appliedFiles.length > 0
+        ? `Arquivos efetivamente gravados (--apply): ${appliedFiles.join(", ")}\n\nDiff real (git diff):\n\`\`\`diff\n${realDiff}\n\`\`\``
+        : "ATENÇÃO CRÍTICA: --apply estava ativo, mas NENHUM arquivo foi gravado pelo mf-builder (reprove se a tarefa exigia editar código)."
+      : "";
+
     const checkerInput = [
       `Rodada atual: ${round}/${MAX_QUALITY_ROUNDS}`,
       `Pedido: ${task}`,
       plannerOut ? `Mini-spec mf-planner:\n${plannerOut}` : `Diagnóstico mf-auditor:\n${auditorOut}`,
       builderOut ? `Entrega mf-builder:\n${builderOut}` : "",
+      applyNotice,
       `Saída real de TestTools:\n${validationSummary}`,
       CHECKER_JSON_CONTRACT,
     ]
@@ -529,7 +554,7 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
 
   appendRun({
     timestamp,
-    version: "v3",
+    version: "v3.1",
     mode,
     task,
     layer,
@@ -539,12 +564,60 @@ async function runGraph({ mode, task, layer, files, apply, autoApprove }) {
     checkerScore: verdict.score,
     parsedVia: verdict.parsedVia,
     validationPassed,
+    appliedFiles,
     rolledBack,
     humanApproved,
     manualAdjustments,
     reportPath: path.relative(ROOT_DIR, reportPath).replace(/\\/g, "/"),
   });
   console.log("Execução registrada em .agents/mercadofacil/runs.jsonl");
+  return {
+    ok: verdict.status === "APROVADO" && validationPassed && !rolledBack,
+    score: verdict.score,
+    reportPath: path.relative(ROOT_DIR, reportPath).replace(/\\/g, "/"),
+  };
+}
+
+async function runQueue(queueFileArg) {
+  const queuePath = path.resolve(ROOT_DIR, queueFileArg || ".agents/mercadofacil/queue.json");
+  if (!fs.existsSync(queuePath)) {
+    console.error(`Fila não encontrada: ${queuePath}`);
+    process.exit(1);
+  }
+  const items = JSON.parse(fs.readFileSync(queuePath, "utf-8"));
+  const pending = items.filter((item) => item.status === "pending");
+  console.log(`\n=== [team:queue] ${pending.length} tarefa(s) pendente(s) em ${path.relative(ROOT_DIR, queuePath)} ===`);
+  if (pending.length === 0) {
+    console.log("Nenhuma tarefa pendente na fila.");
+    return;
+  }
+
+  for (const item of pending) {
+    console.log(`\n>>> [FILA ${item.id}] ${item.task}`);
+    try {
+      const res = await runGraph({
+        mode: item.apply === false ? "audit" : "run",
+        task: item.task,
+        layer: item.layer || "backend",
+        files: item.files || [],
+        apply: Boolean(item.apply),
+        autoApprove: true,
+      });
+      item.status = res.ok ? "done" : "failed";
+      item.score = res.score;
+      item.reportPath = res.reportPath;
+    } catch (err) {
+      item.status = "failed";
+      item.error = err.message;
+      console.error(`[FILA ${item.id}] Erro:`, err.message);
+    }
+    fs.writeFileSync(queuePath, JSON.stringify(items, null, 2) + "\n", "utf-8");
+  }
+
+  console.log("\n=== [RESUMO FINAL DA FILA] ===");
+  for (const item of items) {
+    console.log(`- [${item.id}] ${item.status.toUpperCase()} | nota: ${item.score ?? "N/A"} | ${item.task}`);
+  }
 }
 
 function parseArgs(argv) {
@@ -568,7 +641,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   if (opts.cmd === "status") {
     const endpoint = await discoverLocalAI();
     const runs = readRuns();
-    console.log("Versão do Runner: v3");
+    console.log("Versão do Runner: v3.1");
     console.log("Skills instaladas:", fs.readdirSync(SKILLS_DIR).filter((d) => d.startsWith("mf-")).join(", "));
     console.log("Memória:", fs.existsSync(MEMORY_PATH) ? MEMORY_PATH : "ausente");
     console.log("Execuções registradas:", runs.length);
@@ -576,6 +649,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   } else if (opts.cmd === "weekly") {
     const endpoint = await discoverLocalAI();
     await runWeeklyReview(endpoint);
+  } else if (opts.cmd === "queue") {
+    await runQueue(opts.task);
   } else if (opts.cmd === "run" || opts.cmd === "audit") {
     if (!opts.task) {
       console.error("Informe a tarefa. Ex.: node scripts/mf-agent-team.mjs run \"Expor rota\" --apply");
@@ -583,7 +658,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     }
     await runGraph({ ...opts, mode: opts.cmd });
   } else {
-    console.error(`Comando desconhecido: ${opts.cmd}. Use: status | run | audit | weekly`);
+    console.error(`Comando desconhecido: ${opts.cmd}. Use: status | run | audit | queue | weekly`);
     process.exit(1);
   }
 }

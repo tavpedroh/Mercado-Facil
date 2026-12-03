@@ -33,6 +33,7 @@
     "team:run": "node scripts/mf-agent-team.mjs run",
     "team:audit": "node scripts/mf-agent-team.mjs audit",
     "team:weekly": "node scripts/mf-agent-team.mjs weekly",
+    "team:queue": "node scripts/mf-agent-team.mjs queue",
     "team:test": "node --test scripts/mf-agent-team.test.mjs"
   }
 }

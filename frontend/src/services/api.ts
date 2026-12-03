@@ -156,3 +156,37 @@ export async function obterResumoEstatisticas(signal?: AbortSignal): Promise<Res
   const response = await fetch(`${API_BASE_URL}/estatisticas/resumo`, { signal });
   return handleResponse<ResumoEstatisticas>(response, "Erro ao carregar estatísticas");
 }
+
+
+export interface OfertaExtraidaEncarte {
+  nome: string;
+  marca?: string;
+  descricao?: string;
+  unidade?: Produto["unidade"];
+  preco: number;
+  desconto?: number;
+  categoria: string;
+  mercado: string;
+  validadeOferta?: string;
+}
+
+export interface RespostaExtracaoEncarte {
+  mercado: string;
+  total: number;
+  ofertas: OfertaExtraidaEncarte[];
+}
+
+export async function extrairProdutosDeEncarte(payload: {
+  mercado: string;
+  imagemBase64: string;
+}): Promise<RespostaExtracaoEncarte> {
+  const response = await fetch(`${API_BASE_URL}/produtos/extrair-encarte`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<RespostaExtracaoEncarte>(
+    response,
+    "Erro ao extrair produtos do encarte (verifique se a IA local com visão está rodando)"
+  );
+}

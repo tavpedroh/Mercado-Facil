@@ -1,16 +1,20 @@
 .produto {
-  border: 1px solid #ddd;
+  border: 1px solid var(--cor-borda);
   padding: 1rem;
-  border-radius: 10px;
-  background-color: #fff;
-  width: 230px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  background-color: var(--cor-superficie);
+  width: 100%;
+  min-width: 0;
+  max-width: 240px;
+  box-sizing: border-box;
+  box-shadow: var(--sombra-card);
   text-align: center;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.6rem;
+  overflow: hidden;
 }
 
 .produto:hover {
@@ -19,16 +23,16 @@
 }
 
 .produto-melhor-preco {
-  border-color: #4caf50;
-  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.16);
+  border-color: var(--cor-primaria);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
 }
 
 .selo-melhor-preco {
   display: inline-block;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  background-color: #e8f5e9;
-  color: #1b5e20;
+  background-color: var(--cor-primaria-suave);
+  color: var(--cor-primaria-escura);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -165,7 +169,7 @@
 .produto .preco {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
   margin: 0.2rem 0 0;
 }
 
@@ -184,9 +188,9 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  border: 1px solid #4caf50;
+  border: 1px solid var(--cor-primaria);
   background-color: #ffffff;
-  color: #2e7d32;
+  color: var(--cor-primaria-escura);
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
@@ -194,7 +198,7 @@
 }
 
 .btn-adicionar-lista:hover {
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   color: #ffffff;
 }
 
@@ -202,13 +206,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid #4caf50;
+  border: 1px solid var(--cor-primaria);
   border-radius: 8px;
-  background-color: #e8f5e9;
+  background-color: var(--cor-primaria-suave);
   padding: 0.2rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #1b5e20;
+  color: var(--cor-primaria-escura);
 }
 
 .controle-quantidade button {
@@ -216,7 +220,7 @@
   height: 28px;
   border: none;
   border-radius: 6px;
-  background-color: #4caf50;
+  background-color: var(--cor-primaria);
   color: #fff;
   font-size: 1rem;
   font-weight: bold;
@@ -225,5 +229,5 @@
 }
 
 .controle-quantidade button:hover {
-  background-color: #388e3c;
+  background-color: var(--cor-primaria-hover);
 }

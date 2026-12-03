@@ -1,5 +1,6 @@
 import Header from "../../components/Header/Header";
 import FormularioProduto from "../../components/FormularioCadastro/FormularioProduto";
+import ImportadorEncarte from "../../components/FormularioCadastro/ImportadorEncarte";
 import "./CadastroProduto.css";
 
 const CadastroProduto = () => {
@@ -7,6 +8,7 @@ const CadastroProduto = () => {
     <div className="cadastro-produto">
       <Header />
       <main>
+        <ImportadorEncarte />
         <FormularioProduto />
       </main>
     </div>

@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+
+export function isDataIsoValida(valor: string): boolean {
+  if (!ISO_DATE_REGEX.test(valor)) return false;
+  return !Number.isNaN(new Date(valor).getTime());
+}
+
 export const registroPrecoSchema = z.object({
   preco: z
     .number()
@@ -12,7 +19,13 @@ export const registroPrecoSchema = z.object({
     .min(0, "Desconto não pode ser negativo.")
     .max(100, "Desconto não pode exceder 100%.")
     .optional(),
-  data: z.union([z.string().trim().min(1, "Data do histórico é obrigatória."), z.date()]),
+  data: z.union([
+    z
+      .string()
+      .trim()
+      .refine(isDataIsoValida, "Data do histórico deve estar em formato ISO válido (YYYY-MM-DD ou ISO 8601)."),
+    z.date(),
+  ]),
 });
 
 export const analisarPromocaoSchema = z.object({

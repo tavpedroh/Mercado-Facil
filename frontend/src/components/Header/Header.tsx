@@ -30,8 +30,17 @@ const Header = () => {
       <nav className="navegacao" aria-label="Navegação principal">
         <ul>
           <li>
-            <Link to="/" className={pathname === "/" && hash !== "#mapa" ? "ativo" : ""}>
+            <Link
+              to="/"
+              className={pathname === "/" && hash !== "#mapa" ? "ativo" : ""}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            >
               Ofertas
+            </Link>
+          </li>
+          <li>
+            <Link to="/produtos" className={pathname === "/produtos" ? "ativo" : ""}>
+              Produtos
             </Link>
           </li>
           <li>
