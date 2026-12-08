@@ -1,6 +1,6 @@
 import type { FonteMercadoConfig } from "./mercadosNovaFriburgo";
 
-export type CidadeSlug = "niteroi" | "nova-friburgo";
+export type CidadeSlug = "niteroi" | "nova-friburgo" | "rio-de-janeiro";
 export type EstrategiaColetaCidade = "vtex" | "json-ld" | "texto-encarte" | "imagem-ia";
 
 export interface FonteMercadoCidade extends Omit<FonteMercadoConfig, "estrategia"> {
@@ -20,6 +20,11 @@ export const CIDADES_SUPORTADAS: InfoCidade[] = [
     nome: "Nova Friburgo - RJ",
     slug: "nova-friburgo",
     coordenadas: { lat: -22.2888, lng: -42.5341 },
+  },
+  {
+    nome: "Rio de Janeiro - RJ",
+    slug: "rio-de-janeiro",
+    coordenadas: { lat: -22.9519, lng: -43.2103 },
   },
 ];
 
@@ -103,6 +108,34 @@ export const MERCADOS_POR_CIDADE: Record<CidadeSlug, FonteMercadoCidade[]> = {
       siteUrl: "https://www.atacadao.com.br",
       ofertasUrl: "https://www.atacadao.com.br",
       estrategia: "imagem-ia",
+      ativo: true,
+    },
+  ],
+  "rio-de-janeiro": [
+    {
+      id: "zona-sul-rj",
+      nome: "Zona Sul",
+      cidade: "Rio de Janeiro - RJ",
+      cidadeSlug: "rio-de-janeiro",
+      endereco: "Copacabana / Botafogo, Rio de Janeiro - RJ",
+      horarioFuncionamento: "Todos os dias, 07h às 22h",
+      coordenadas: { lat: -22.9519, lng: -43.2103 },
+      siteUrl: "https://www.zonasul.com.br",
+      ofertasUrl: "https://www.zonasul.com.br/api/catalog_system/pub/products/search",
+      estrategia: "vtex",
+      ativo: true,
+    },
+    {
+      id: "mundial-rj",
+      nome: "Supermercados Mundial",
+      cidade: "Rio de Janeiro - RJ",
+      cidadeSlug: "rio-de-janeiro",
+      endereco: "Tijuca / Botafogo, Rio de Janeiro - RJ",
+      horarioFuncionamento: "Seg a Sáb, 07h30 às 22h",
+      coordenadas: { lat: -22.9068, lng: -43.1729 },
+      siteUrl: "https://www.supermercadosmundial.com.br",
+      ofertasUrl: "https://www.supermercadosmundial.com.br/ofertas",
+      estrategia: "texto-encarte",
       ativo: true,
     },
   ],

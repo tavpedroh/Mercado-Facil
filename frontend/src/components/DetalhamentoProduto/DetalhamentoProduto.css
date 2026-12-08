@@ -128,3 +128,68 @@
 .btn-dialog-add:hover {
   background-color: var(--cor-primaria-hover);
 }
+
+.analise-promocao-loading {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+  margin: 0.5rem 0 1rem;
+}
+
+.analise-promocao-box {
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.analise-promocao-box.alerta-falsa {
+  background-color: var(--cor-destaque-suave);
+  border-color: var(--cor-destaque);
+}
+
+.analise-promocao-box.alerta-ok {
+  background-color: var(--cor-primaria-suave);
+  border-color: var(--cor-primaria-borda);
+}
+
+.analise-promocao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.selo-falsa-promocao {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--cor-destaque);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.selo-promocao-ok {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.analise-variacao {
+  font-size: 0.82rem;
+  color: var(--cor-texto);
+}
+
+.analise-motivo {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+}

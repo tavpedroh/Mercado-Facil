@@ -18,6 +18,11 @@ describe("F9.4 — Testes unitários do seletor e filtro de ofertas por cidade",
     assert.deepStrictEqual(resultado, ["Supermercado Serra Azul", "Rede Supermarket", "Atacadão"]);
   });
 
+  it("obterMercadosDaCidade deve retornar lista correta para Rio de Janeiro - RJ", () => {
+    const resultado = obterMercadosDaCidade("Rio de Janeiro - RJ");
+    assert.deepStrictEqual(resultado, ["Zona Sul", "Supermercados Mundial"]);
+  });
+
   it("obterCidadeDoMercado deve identificar Prezunic como Niterói - RJ", () => {
     const cidade = obterCidadeDoMercado("Prezunic");
     assert.strictEqual(cidade, "Niterói - RJ");
@@ -31,6 +36,16 @@ describe("F9.4 — Testes unitários do seletor e filtro de ofertas por cidade",
   it("obterCidadeDoMercado deve identificar Supermercado Serra Azul como Nova Friburgo - RJ", () => {
     const cidade = obterCidadeDoMercado("Supermercado Serra Azul");
     assert.strictEqual(cidade, "Nova Friburgo - RJ");
+  });
+
+  it("obterCidadeDoMercado deve identificar Zona Sul como Rio de Janeiro - RJ", () => {
+    const cidade = obterCidadeDoMercado("Zona Sul");
+    assert.strictEqual(cidade, "Rio de Janeiro - RJ");
+  });
+
+  it("obterCidadeDoMercado deve identificar Supermercados Mundial como Rio de Janeiro - RJ", () => {
+    const cidade = obterCidadeDoMercado("Supermercados Mundial");
+    assert.strictEqual(cidade, "Rio de Janeiro - RJ");
   });
 
   it("obterCidadeDoMercado deve retornar null para mercado desconhecido", () => {
@@ -62,6 +77,14 @@ describe("F9.4 — Testes unitários do seletor e filtro de ofertas por cidade",
     assert.deepStrictEqual(filtrarProdutosPorCidade(produtos, "Nova Friburgo - RJ"), [{ nome: "Feijão", mercado: "Supermercado Serra Azul" }]);
   });
 
+  it("filtrarProdutosPorCidade retorna apenas produtos de Rio de Janeiro - RJ", () => {
+    const produtos: Array<{ nome: string; mercado: string }> = [
+      { nome: "Arroz", mercado: "Zona Sul" },
+      { nome: "Feijão", mercado: "Supermercado Serra Azul" }
+    ];
+    assert.deepStrictEqual(filtrarProdutosPorCidade(produtos, "Rio de Janeiro - RJ"), [{ nome: "Arroz", mercado: "Zona Sul" }]);
+  });
+
   it("carregarCidadeSalva retorna null em ambiente Node sem localStorage", () => {
     assert.strictEqual(carregarCidadeSalva(), null);
   });
@@ -74,5 +97,13 @@ describe("F9.4 — Testes unitários do seletor e filtro de ofertas por cidade",
   it("obterCidadeDoMercado retorna null para string vazia", () => {
     const cidade = obterCidadeDoMercado("");
     assert.strictEqual(cidade, null);
+  });
+
+  it("F10.4 — reconhece Rio de Janeiro - RJ e seus mercados (Zona Sul e Supermercados Mundial)", () => {
+    const mercadosRj = obterMercadosDaCidade("Rio de Janeiro - RJ");
+    assert.ok(mercadosRj.includes("Zona Sul"));
+    assert.ok(mercadosRj.includes("Supermercados Mundial"));
+    assert.strictEqual(obterCidadeDoMercado("Zona Sul"), "Rio de Janeiro - RJ");
+    assert.strictEqual(obterCidadeDoMercado("Supermercados Mundial"), "Rio de Janeiro - RJ");
   });
 });

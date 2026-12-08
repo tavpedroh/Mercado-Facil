@@ -1,0 +1,58 @@
+[
+  {
+    "id": "F10.1",
+    "status": "done",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Conectar analisarPromocao() de frontend/src/services/api.ts dentro de DetalhamentoProduto.tsx para analisar o produto selecionado comparando com as outras ofertas semelhantes como histórico, exibindo variação percentual e selo de alerta 'Possível falsa promoção' ou 'Promoção verificada' com estilos em DetalhamentoProduto.css (sem usar verde)",
+    "files": [
+      "frontend/src/services/api.ts",
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.tsx",
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.css"
+    ],
+    "score": 4,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T18-01-17-589Z.md"
+  },
+  {
+    "id": "F10.2",
+    "status": "done",
+    "layer": "backend",
+    "apply": true,
+    "task": "Expandir backend/src/scrapers/mercadosPorCidade.ts adicionando a cidade 'Rio de Janeiro - RJ' (slug 'rio-de-janeiro') com 2 mercados (Zona Sul via VTEX e Supermercados Mundial via texto-encarte) e coordenadas reais do Rio de Janeiro, preservando integralmente Niterói e Nova Friburgo",
+    "files": [
+      "backend/src/scrapers/mercadosPorCidade.ts",
+      "backend/tests/coletorCidades.test.ts"
+    ],
+    "score": 9,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T18-05-26-386Z.md"
+  },
+  {
+    "id": "F10.3",
+    "status": "done",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Sincronizar 'Rio de Janeiro - RJ' e seus mercados (Zona Sul e Supermercados Mundial com coordenadas) em frontend/src/constants/mercados.ts para aparecer automaticamente no seletor de cidade, mapa e cadastros, mantendo 100% dos testes passando",
+    "files": [
+      "frontend/src/constants/mercados.ts",
+      "frontend/src/utils/seletorCidade.ts",
+      "frontend/tests/seletorCidade.test.ts"
+    ],
+    "score": 10,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T18-07-10-964Z.md"
+  },
+  {
+    "id": "F10.4",
+    "status": "done",
+    "layer": "all",
+    "apply": true,
+    "task": "Adicionar testes unitários cobrindo 'Rio de Janeiro - RJ' em backend/tests/coletorCidades.test.ts e frontend/tests/seletorCidade.test.ts sem quebrar os testes existentes de Niterói e Nova Friburgo",
+    "files": [
+      "backend/src/scrapers/mercadosPorCidade.ts",
+      "backend/tests/coletorCidades.test.ts",
+      "frontend/src/constants/mercados.ts",
+      "frontend/tests/seletorCidade.test.ts"
+    ],
+    "score": 4,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T18-11-30-678Z.md"
+  }
+]

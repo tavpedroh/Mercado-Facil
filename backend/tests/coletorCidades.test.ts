@@ -22,17 +22,21 @@ describe("F7.6 — Coleta por Cidade, Parser VTEX e Extrator Multimodal", () => 
     globalThis.fetch = originalFetch;
   });
 
-  it("separa corretamente os mercados entre Niterói e Nova Friburgo", () => {
+  it("separa corretamente os mercados entre Niterói, Nova Friburgo e Rio de Janeiro", () => {
     const niteroi = obterFontesPorCidade("niteroi");
     const friburgo = obterFontesPorCidade("nova-friburgo");
+    const rio = obterFontesPorCidade("rio-de-janeiro");
 
-    assert.strictEqual(listarCidadesDisponiveis().length, 2);
-    assert.strictEqual(CIDADES_SUPORTADAS.length, 2);
+    assert.strictEqual(listarCidadesDisponiveis().length, 3);
+    assert.strictEqual(CIDADES_SUPORTADAS.length, 3);
     assert.strictEqual(niteroi.length, 3);
     assert.strictEqual(friburgo.length, 3);
+    assert.strictEqual(rio.length, 2);
     assert.ok(niteroi.some((f) => f.id === "prezunic-niteroi" && f.estrategia === "vtex"));
     assert.ok(niteroi.some((f) => f.id === "hortifruti-niteroi" && f.estrategia === "vtex"));
     assert.ok(friburgo.some((f) => f.id === "serra-azul-nf" && f.estrategia === "imagem-ia"));
+    assert.ok(rio.some((f) => f.id === "zona-sul-rj" && f.estrategia === "vtex"));
+    assert.ok(rio.some((f) => f.id === "mundial-rj" && f.estrategia === "texto-encarte"));
   });
 
   it("obterFontesPorCidade filtra por IDs em case-insensitive", () => {

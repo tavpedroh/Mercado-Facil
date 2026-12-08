@@ -136,3 +136,25 @@
 .btn-remover-imagem:hover {
   background-color: #475569 !important;
 }
+
+.btn-primario-cadastro {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primario-cadastro:hover:not(:disabled) {
+  background-color: var(--cor-primaria-hover);
+}
+
+.btn-primario-cadastro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

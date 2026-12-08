@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Produto } from "../../types/produto";
 import { useListaCompras } from "../../context/ListaComprasContext";
+import { analisarPromocao, type AnalisarPromocaoResponse } from "../../services/api";
 import {
   calcularPrecoFinal,
   formatarMoeda,
@@ -31,17 +32,56 @@ const DetalhamentoProduto = ({
     return () => window.removeEventListener("keydown", aoPressionarEsc);
   }, [aoFechar]);
 
-  const chaveProduto = gerarChaveComparacao(produto);
-  const chaveSemelhanca = gerarChaveSemelhanca(produto);
-  const outrasOfertas = todosOsProdutos
-    .filter(
-      (p) =>
-        gerarChaveComparacao(p) === chaveProduto ||
-        gerarChaveSemelhanca(p) === chaveSemelhanca
-    )
-    .sort((a, b) => calcularPrecoFinal(a) - calcularPrecoFinal(b));
+  const ofertasParaMostrar = useMemo(() => {
+    const chaveProduto = gerarChaveComparacao(produto);
+    const chaveSemelhanca = gerarChaveSemelhanca(produto);
+    const outrasOfertas = todosOsProdutos
+      .filter(
+        (p) =>
+          gerarChaveComparacao(p) === chaveProduto ||
+          gerarChaveSemelhanca(p) === chaveSemelhanca
+      )
+      .sort((a, b) => calcularPrecoFinal(a) - calcularPrecoFinal(b));
+    return outrasOfertas.length > 0 ? outrasOfertas : [produto];
+  }, [produto, todosOsProdutos]);
 
-  const ofertasParaMostrar = outrasOfertas.length > 0 ? outrasOfertas : [produto];
+  const [analise, setAnalise] = useState<AnalisarPromocaoResponse | null>(null);
+  const [carregandoAnalise, setCarregandoAnalise] = useState(false);
+
+  useEffect(() => {
+    if (produto.preco <= 0 || ofertasParaMostrar.length === 0) {
+      setAnalise(null);
+      return;
+    }
+
+    let ativo = true;
+    setCarregandoAnalise(true);
+    const historico = ofertasParaMostrar.map((item) => ({
+      preco: item.preco,
+      desconto: item.desconto ?? 0,
+      data: item.criadoEm ? String(item.criadoEm) : new Date().toISOString().slice(0, 10),
+    }));
+
+    analisarPromocao({
+      precoAtual: produto.preco,
+      descontoAnunciado: produto.desconto ?? 0,
+      historico,
+    })
+      .then((res) => {
+        if (ativo) setAnalise(res);
+      })
+      .catch(() => {
+        if (ativo) setAnalise(null);
+      })
+      .finally(() => {
+        if (ativo) setCarregandoAnalise(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [produto, ofertasParaMostrar]);
+
   const menorPreco = calcularPrecoFinal(ofertasParaMostrar[0]);
 
   return (
@@ -70,6 +110,36 @@ const DetalhamentoProduto = ({
         <p className="dialog-descricao">
           {produto.descricao || "Sem descrição disponível."}
         </p>
+
+        {carregandoAnalise ? (
+          <p className="analise-promocao-loading">Verificando histórico de preços...</p>
+        ) : analise ? (
+          <div
+            className={`analise-promocao-box ${
+              analise.falsaPromocao.suspeita ? "alerta-falsa" : "alerta-ok"
+            }`}
+          >
+            <div className="analise-promocao-topo">
+              <span
+                className={
+                  analise.falsaPromocao.suspeita ? "selo-falsa-promocao" : "selo-promocao-ok"
+                }
+              >
+                {analise.falsaPromocao.suspeita
+                  ? "Possível falsa promoção"
+                  : "Promoção verificada"}
+              </span>
+              <span className="analise-variacao">
+                Variação vs. média:{" "}
+                <strong>
+                  {analise.variacao.variacaoPercentual > 0 ? "+" : ""}
+                  {analise.variacao.variacaoPercentual}%
+                </strong>
+              </span>
+            </div>
+            <p className="analise-motivo">{analise.falsaPromocao.motivo}</p>
+          </div>
+        ) : null}
 
         <div className="dialog-secao-precos">
           <h3>Comparativo de Mercados</h3>

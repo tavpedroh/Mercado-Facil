@@ -216,6 +216,7 @@ const ImportadorEncarte = () => {
 
       <button
         type="button"
+        className="btn-primario-cadastro"
         onClick={() => void handleExtrair()}
         disabled={extraindo || processandoImagem || !imagemBase64 || !mercado}
       >
@@ -256,6 +257,7 @@ const ImportadorEncarte = () => {
 
           <button
             type="button"
+            className="btn-primario-cadastro"
             onClick={() => void handleCadastrarLote()}
             disabled={salvandoLote || qtdSelecionados === 0}
           >
