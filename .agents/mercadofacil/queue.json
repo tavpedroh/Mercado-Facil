@@ -1,7 +1,7 @@
 [
   {
     "id": "D3",
-    "status": "pending",
+    "status": "done",
     "layer": "frontend",
     "apply": true,
     "task": "Adicionar filtro por cidade na interface do folheto usando obterCidadeDoMercado e carregarCidadeSalva de seletorCidade.ts",
@@ -12,24 +12,28 @@
   },
   {
     "id": "D4",
-    "status": "pending",
+    "status": "done",
     "layer": "frontend",
     "apply": true,
     "task": "Adicionar função analisarPromocao no cliente de API do frontend chamando POST /estatisticas/analisar-promocao com teste unitário",
     "files": [
       "frontend/src/services/api.ts",
       "frontend/tests/api.test.ts"
-    ]
+    ],
+    "score": 10,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T17-29-13-143Z.md"
   },
   {
     "id": "D5",
-    "status": "pending",
+    "status": "done",
     "layer": "backend",
     "apply": false,
     "task": "Auditar resiliência e tratamento de erros em coletorCidadesService.ts e vtexParser.ts",
     "files": [
       "backend/src/scrapers/coletorCidadesService.ts",
       "backend/src/scrapers/parsers/vtexParser.ts"
-    ]
+    ],
+    "score": 9,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T17-29-56-244Z.md"
   }
 ]

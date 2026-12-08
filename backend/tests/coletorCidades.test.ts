@@ -10,7 +10,10 @@ import {
   detectarMimeImagem,
   extrairOfertasDeImagemComIaLocal,
 } from "../src/scrapers/parsers/extratorImagemAi";
-import { coletarOfertasPorCidade } from "../src/scrapers/coletorCidadesService";
+import {
+  classificarErroColeta,
+  coletarOfertasPorCidade,
+} from "../src/scrapers/coletorCidadesService";
 
 const originalFetch = globalThis.fetch;
 
@@ -150,5 +153,92 @@ describe("F7.6 — Coleta por Cidade, Parser VTEX e Extrator Multimodal", () => 
     assert.strictEqual(relatorios[0].coletadas, 1);
     assert.strictEqual(relatorios[0].validas, 1);
     assert.strictEqual(relatorios[0].criadas, 0);
+  });
+
+  it("extrairOfertasDeVtex trata ListPrice nulo/NaN/Infinity sem gerar NaN no desconto", () => {
+    const vtexData: ProdutoVtexBruto[] = [
+      {
+        productName: "Feijão Preto 1kg",
+        items: [
+          {
+            sellers: [
+              {
+                commertialOffer: {
+                  Price: 7.5,
+                  ListPrice: Number.POSITIVE_INFINITY,
+                  IsAvailable: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+      {
+        productName: "Macarrão 500g",
+        items: [
+          {
+            sellers: [
+              {
+                commertialOffer: {
+                  Price: 4.2,
+                  ListPrice: undefined,
+                  IsAvailable: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const ofertas = extrairOfertasDeVtex(vtexData, "Prezunic");
+    assert.strictEqual(ofertas.length, 2);
+    assert.strictEqual(ofertas[0].preco, 7.5);
+    assert.strictEqual(ofertas[0].desconto, 0);
+    assert.strictEqual(ofertas[1].preco, 4.2);
+    assert.strictEqual(ofertas[1].desconto, 0);
+  });
+
+  it("coletarOfertasPorCidade classifica AbortError/TimeoutError como tipoErro='timeout'", async () => {
+    const erroTimeout = new Error("The operation was aborted");
+    erroTimeout.name = "TimeoutError";
+
+    const classificado = classificarErroColeta(erroTimeout, "Prezunic", 5000);
+    assert.strictEqual(classificado.tipoErro, "timeout");
+    assert.ok(classificado.mensagem.includes("Timeout (5000ms)"));
+
+    globalThis.fetch = (async () => {
+      throw erroTimeout;
+    }) as typeof fetch;
+
+    const relatorios = await coletarOfertasPorCidade({
+      cidade: "niteroi",
+      mercadosIds: ["prezunic-niteroi"],
+      dryRun: true,
+      timeoutMs: 5000,
+      rateLimitMs: 0,
+    });
+
+    assert.strictEqual(relatorios[0].tipoErro, "timeout");
+    assert.ok(relatorios[0].erro?.includes("Prezunic"));
+  });
+
+  it("coletarOfertasPorCidade registra aviso observável quando fallback HTML/texto retorna vazio", async () => {
+    globalThis.fetch = (async () =>
+      new Response("<html><body><p>Sem ofertas hoje</p></body></html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html" },
+      })) as typeof fetch;
+
+    const relatorios = await coletarOfertasPorCidade({
+      cidade: "niteroi",
+      mercadosIds: ["guanabara-niteroi"],
+      dryRun: true,
+      rateLimitMs: 0,
+    });
+
+    assert.strictEqual(relatorios.length, 1);
+    assert.strictEqual(relatorios[0].coletadas, 0);
+    assert.ok(relatorios[0].aviso?.includes("Fallback texto-encarte"));
   });
 });

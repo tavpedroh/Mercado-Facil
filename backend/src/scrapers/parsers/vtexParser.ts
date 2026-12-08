@@ -71,8 +71,11 @@ export function extrairOfertasDeVtex(
           }
 
           const price = offer.Price;
-          const listPrice =
-            typeof offer.ListPrice === "number" && offer.ListPrice > price ? offer.ListPrice : price;
+          const listPriceValido =
+            typeof offer.ListPrice === "number" &&
+            Number.isFinite(offer.ListPrice) &&
+            offer.ListPrice > price;
+          const listPrice = listPriceValido ? (offer.ListPrice as number) : price;
           const desconto =
             listPrice > price
               ? Number((((listPrice - price) / listPrice) * 100).toFixed(2))

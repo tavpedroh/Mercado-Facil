@@ -31,7 +31,29 @@ export interface OpcoesColetaCidade {
 export interface RelatorioColetaCidade extends RelatorioIngestaoMercado {
   cidade: string;
   estrategia: string;
+  tipoErro?: "timeout" | "http" | "desconhecido";
+  aviso?: string;
   amostra?: Array<{ nome: string; preco: number; desconto: number; categoria: string }>;
+}
+
+export function classificarErroColeta(
+  err: unknown,
+  nomeMercado: string,
+  timeoutMs: number
+): { mensagem: string; tipoErro: "timeout" | "http" | "desconhecido" } {
+  if (err instanceof Error) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") {
+      return {
+        mensagem: `Timeout (${timeoutMs}ms) na coleta de ${nomeMercado}.`,
+        tipoErro: "timeout",
+      };
+    }
+    if (/^HTTP \d{3}/.test(err.message)) {
+      return { mensagem: err.message, tipoErro: "http" };
+    }
+    return { mensagem: err.message, tipoErro: "desconhecido" };
+  }
+  return { mensagem: String(err), tipoErro: "desconhecido" };
 }
 
 function adaptarParaFonteBase(fonte: FonteMercadoCidade): FonteMercadoConfig {
@@ -72,6 +94,7 @@ export async function coletarOfertasPorCidade(
       }
 
       let ofertas: OfertaColetada[] = [];
+      let avisoFallback: string | undefined;
 
       if (fonte.estrategia === "vtex") {
         const url = `${fonte.ofertasUrl}?_from=0&_to=${limite - 1}`;
@@ -111,6 +134,9 @@ export async function coletarOfertasPorCidade(
             .replace(/<style[\s\S]*?<\/style>/gi, "\n")
             .replace(/<[^>]+>/g, " ");
           ofertas = extrairOfertasDeTextoEncarte(textoLimpo, fonte.nome);
+          if (ofertas.length === 0) {
+            avisoFallback = `Fallback texto-encarte acionado para ${fonte.nome} após JSON-LD vazio, mas nenhuma oferta foi extraída.`;
+          }
         }
       }
 
@@ -122,6 +148,7 @@ export async function coletarOfertasPorCidade(
         ...relatorioBase,
         cidade: fonte.cidade,
         estrategia: fonte.estrategia,
+        ...(avisoFallback ? { aviso: avisoFallback } : {}),
         amostra: ofertas.slice(0, 3).map((o) => ({
           nome: o.nome,
           preco: o.preco,
@@ -130,6 +157,7 @@ export async function coletarOfertasPorCidade(
         })),
       });
     } catch (err) {
+      const { mensagem, tipoErro } = classificarErroColeta(err, fonte.nome, timeoutMs);
       relatorios.push({
         mercado: fonte.nome,
         cidade: fonte.cidade,
@@ -139,7 +167,8 @@ export async function coletarOfertasPorCidade(
         criadas: 0,
         atualizadas: 0,
         ignoradas: 0,
-        erro: err instanceof Error ? err.message : String(err),
+        tipoErro,
+        erro: mensagem,
       });
     }
 

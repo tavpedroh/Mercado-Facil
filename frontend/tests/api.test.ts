@@ -9,6 +9,7 @@ import {
   cadastrarMercado,
   listarCategorias,
   cadastrarCategoria,
+  analisarPromocao,
 } from "../src/services/api.ts";
 import type {
   NovoProdutoPayload,
@@ -152,5 +153,46 @@ describe("API Client Tests", () => {
         return true;
       }
     );
+  });
+
+  it("analisarPromocao envia POST /estatisticas/analisar-promocao e retorna análise estruturada", async () => {
+    let urlChamada = "";
+    let metodoChamado = "";
+    globalThis.fetch = async (url, init) => {
+      urlChamada = String(url);
+      metodoChamado = (init?.method ?? "GET").toUpperCase();
+      return new Response(
+        JSON.stringify({
+          precoAtual: 40,
+          descontoAnunciado: 30,
+          precoEfetivoAtual: 28,
+          resumoHistorico: {
+            quantidade: 2,
+            menorPreco: 20,
+            maiorPreco: 22,
+            precoMedio: 21,
+            ultimoPreco: 22,
+          },
+          variacao: { variacaoPercentual: 33.33, tendencia: "alta", abaixoDaMedia: false },
+          falsaPromocao: {
+            suspeita: true,
+            motivo: "Acima de 5% da média histórica",
+            precoMedioHistorico: 21,
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    };
+
+    const res = await analisarPromocao({
+      precoAtual: 40,
+      descontoAnunciado: 30,
+      historico: [{ preco: 20, data: "2026-11-01" }],
+    });
+
+    assert.ok(urlChamada.includes("/estatisticas/analisar-promocao"));
+    assert.strictEqual(metodoChamado, "POST");
+    assert.strictEqual(res.falsaPromocao.suspeita, true);
+    assert.strictEqual(res.precoEfetivoAtual, 28);
   });
 });

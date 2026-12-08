@@ -15,5 +15,6 @@
 4. No Windows com PowerShell restrito, usar `npm.cmd` em vez de `npm` (para evitar erro de `npm.ps1`).
 
 ## Lições Aprendidas
-- `F9.1` (`backend/src/utils/historicoPrecos.ts`) e `F9.3` (`frontend/src/utils/seletorCidade.ts`) já foram implementados e testados, mas ainda precisam de integração na API/UI.
+- `F9.1` (`backend/src/utils/historicoPrecos.ts`) e `F9.3` (`frontend/src/utils/seletorCidade.ts`) já integrados (`POST /estatisticas/analisar-promocao` e `Filtros.tsx`/`filtrosOfertas.ts`).
 - Manter saídas do `mf-auditor` e `mf-planner` enxutas (< 40 linhas) para caber com folga na janela de 16k do modelo local.
+- **Semana 1 (Loop de Melhoria — 88%):** em modelos 9B com `--apply`, sempre incluir os contratos reais do backend nos `--files` de tarefas de cliente API e exigir no `mf-builder` que rotas/assinaturas fora do escopo nunca sejam alteradas.

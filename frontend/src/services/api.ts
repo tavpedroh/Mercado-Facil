@@ -157,6 +157,51 @@ export async function obterResumoEstatisticas(signal?: AbortSignal): Promise<Res
   return handleResponse<ResumoEstatisticas>(response, "Erro ao carregar estatísticas");
 }
 
+export interface RegistroPrecoHistorico {
+  preco: number;
+  desconto?: number;
+  data: string;
+}
+
+export interface AnalisarPromocaoPayload {
+  precoAtual: number;
+  descontoAnunciado?: number;
+  historico?: RegistroPrecoHistorico[];
+}
+
+export interface AnalisarPromocaoResponse {
+  precoAtual: number;
+  descontoAnunciado: number;
+  precoEfetivoAtual: number;
+  resumoHistorico: {
+    quantidade: number;
+    menorPreco: number;
+    maiorPreco: number;
+    precoMedio: number;
+    ultimoPreco: number;
+  };
+  variacao: {
+    variacaoPercentual: number;
+    tendencia: "queda" | "alta" | "estavel";
+    abaixoDaMedia: boolean;
+  };
+  falsaPromocao: {
+    suspeita: boolean;
+    motivo: string;
+    precoMedioHistorico: number;
+  };
+}
+
+export async function analisarPromocao(
+  payload: AnalisarPromocaoPayload
+): Promise<AnalisarPromocaoResponse> {
+  const response = await fetch(`${API_BASE_URL}/estatisticas/analisar-promocao`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<AnalisarPromocaoResponse>(response, "Erro ao analisar promoção");
+}
 
 export interface OfertaExtraidaEncarte {
   nome: string;
