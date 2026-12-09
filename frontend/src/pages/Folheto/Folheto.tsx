@@ -14,15 +14,19 @@ import {
 } from "../../constants/mercados";
 import { useFavoritos } from "../../context/FavoritosContext";
 import {
+  atualizarAlerta,
   cadastrarAlerta,
+  listarAlertas,
   listarAlertasDisparados,
   listarCategorias,
   listarMercados,
   listarProdutos,
   obterResumoEstatisticas,
+  removerAlerta,
 } from "../../services/api";
 import type {
   AlertaDisparado,
+  AlertaPreco,
   Categoria,
   Coordenadas,
   Mercado,
@@ -74,6 +78,7 @@ function Folheto() {
   const [mercadosApi, setMercadosApi] = useState<Mercado[]>([]);
   const [categoriasApi, setCategoriasApi] = useState<Categoria[]>([]);
   const [estatisticas, setEstatisticas] = useState<ResumoEstatisticas | null>(null);
+  const [alertas, setAlertas] = useState<AlertaPreco[]>([]);
   const [alertasDisparados, setAlertasDisparados] = useState<AlertaDisparado[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -93,19 +98,21 @@ function Folheto() {
     setCarregando(true);
     setErro(null);
     try {
-      const [dadosProdutos, dadosMercados, dadosCategorias, dadosStats, dadosAlertas] =
+      const [dadosProdutos, dadosMercados, dadosCategorias, dadosStats, dadosAlertas, listaAlertas] =
         await Promise.all([
           listarProdutos({ limit: 100 }, signal),
           listarMercados(signal).catch(() => [] as Mercado[]),
           listarCategorias(signal).catch(() => [] as Categoria[]),
           obterResumoEstatisticas(signal).catch(() => null),
           listarAlertasDisparados(signal).catch(() => [] as AlertaDisparado[]),
+          listarAlertas(signal).catch(() => [] as AlertaPreco[]),
         ]);
       setProdutos(dadosProdutos);
       setMercadosApi(dadosMercados);
       setCategoriasApi(dadosCategorias);
       setEstatisticas(dadosStats);
       setAlertasDisparados(dadosAlertas);
+      setAlertas(listaAlertas);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
@@ -258,13 +265,38 @@ function Folheto() {
       });
       setAlertaTermo("");
       setAlertaPreco("");
-      const atualizados = await listarAlertasDisparados().catch(() => alertasDisparados);
+      const [atualizados, listaAtualizada] = await Promise.all([
+        listarAlertasDisparados().catch(() => alertasDisparados),
+        listarAlertas().catch(() => alertas),
+      ]);
       setAlertasDisparados(atualizados);
+      setAlertas(listaAtualizada);
       setFeedbackAlerta("Alerta de preço-alvo salvo com sucesso!");
     } catch (err) {
       setFeedbackAlerta(err instanceof Error ? err.message : "Erro ao salvar alerta.");
     } finally {
       setSalvandoAlerta(false);
+    }
+  };
+
+  const handleAlternarAlerta = async (alerta: AlertaPreco) => {
+    try {
+      const atualizado = await atualizarAlerta(alerta._id, { ativo: !alerta.ativo });
+      setAlertas((prev) => prev.map((a) => (a._id === alerta._id ? atualizado : a)));
+      const disparados = await listarAlertasDisparados().catch(() => alertasDisparados);
+      setAlertasDisparados(disparados);
+    } catch {
+      setFeedbackAlerta("Não foi possível atualizar o status do alerta.");
+    }
+  };
+
+  const handleRemoverAlerta = async (id: string) => {
+    try {
+      await removerAlerta(id);
+      setAlertas((prev) => prev.filter((a) => a._id !== id));
+      setAlertasDisparados((prev) => prev.filter((d) => d.alerta._id !== id));
+    } catch {
+      setFeedbackAlerta("Não foi possível remover o alerta.");
     }
   };
 
@@ -387,6 +419,42 @@ function Folheto() {
                       </button>
                       {feedbackAlerta && <small className="feedback-alerta">{feedbackAlerta}</small>}
                     </form>
+
+                    {alertas.length > 0 && (
+                      <div className="lista-alertas-gerenciar">
+                        <strong>Meus alertas ({alertas.length}):</strong>
+                        <ul>
+                          {alertas.map((alerta) => (
+                            <li
+                              key={alerta._id}
+                              className={alerta.ativo ? "" : "alerta-pausado"}
+                            >
+                              <span>
+                                {alerta.termoProduto} ≤{" "}
+                                <strong>{formatarMoeda(alerta.precoAlvo)}</strong>
+                                {!alerta.ativo ? " (pausado)" : ""}
+                              </span>
+                              <div className="alerta-acoes">
+                                <button
+                                  type="button"
+                                  className="btn-alerta-sec"
+                                  onClick={() => void handleAlternarAlerta(alerta)}
+                                >
+                                  {alerta.ativo ? "Pausar" : "Reativar"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-alerta-del"
+                                  onClick={() => void handleRemoverAlerta(alerta._id)}
+                                >
+                                  Excluir
+                                </button>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div className="painel-comparador-embutido">

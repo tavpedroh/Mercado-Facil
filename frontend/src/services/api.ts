@@ -145,6 +145,18 @@ export async function cadastrarAlerta(alerta: NovoAlertaPayload): Promise<Alerta
   return handleResponse<AlertaPreco>(response, "Erro ao cadastrar alerta");
 }
 
+export async function atualizarAlerta(
+  id: string,
+  dados: Partial<NovoAlertaPayload>
+): Promise<AlertaPreco> {
+  const response = await fetch(`${API_BASE_URL}/alertas/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+  return handleResponse<AlertaPreco>(response, "Erro ao atualizar alerta");
+}
+
 export async function removerAlerta(id: string): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/alertas/${id}`, {
     method: "DELETE",

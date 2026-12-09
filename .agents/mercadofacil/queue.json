@@ -1,41 +1,45 @@
 [
   {
-    "id": "SB1",
-    "semana": "Semana B",
+    "id": "SC1",
+    "semana": "Semana C",
     "status": "done",
-    "layer": "frontend",
+    "layer": "backend",
     "apply": true,
-    "task": "Lista de Compras 2.0 em ListaCompras.tsx e ListaCompras.css: conectar analisarOrcamento e otimizarPorLimiteMercados de otimizadorLista.ts (campo de orçamento máximo com aviso de estouro, seletor de limite de mercados 1..3) e adicionar checkbox 'No carrinho' persistido em localStorage para riscar itens durante a compra (sem botão WhatsApp)",
+    "task": "Criar módulo puro backend/src/scrapers/loteEncartes.ts exportando listarImagensEncarte(dir) e montarPlanoLoteEncartes(arquivos) (suporta .jpg/.jpeg/.png/.webp, ignora outros arquivos, infere mercado pelo nome da subpasta ou fallback) + teste unitário em backend/tests/loteEncartes.test.ts usando node:test e node:assert/strict",
     "files": [
-      "frontend/src/pages/ListaCompras.tsx",
-      "frontend/src/pages/ListaCompras.css",
-      "frontend/src/utils/otimizadorLista.ts",
-      "frontend/src/context/ListaComprasContext.tsx"
-    ]
+      "backend/src/scrapers/parsers/extratorImagemAi.ts",
+      "backend/src/scrapers/mercadosPorCidade.ts"
+    ],
+    "score": 4,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-09T19-08-09-856Z.md"
   },
   {
-    "id": "SB2",
-    "semana": "Semana B",
+    "id": "SC2",
+    "semana": "Semana C",
     "status": "done",
     "layer": "frontend",
     "apply": true,
-    "task": "Exibir preço unitário normalizado (R$/kg ou R$/L) nos cards de produto usando calcularPrecoPorUnidadeBase de ofertasInsights.ts em Produto.tsx e Produto.css, mais ajuste fino de responsividade mobile (zero verde)",
+    "task": "Adicionar função atualizarAlerta(id, dados) (PATCH /alertas/:id) em frontend/src/services/api.ts preservando integralmente todas as outras rotas existentes, e adicionar teste unitário em frontend/tests/api.test.ts cobrindo atualizarAlerta",
     "files": [
-      "frontend/src/components/Produto/Produto.tsx",
-      "frontend/src/components/Produto/Produto.css",
-      "frontend/src/utils/ofertasInsights.ts"
-    ]
+      "frontend/src/services/api.ts",
+      "frontend/tests/api.test.ts",
+      "backend/src/routes/alertas.ts"
+    ],
+    "score": 10,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-09T19-10-31-300Z.md"
   },
   {
-    "id": "SB3",
-    "semana": "Semana B",
+    "id": "SC3",
+    "semana": "Semana C",
     "status": "done",
-    "layer": "frontend",
-    "apply": true,
-    "task": "Transformar o Mercado Fácil em PWA instalável com suporte offline para /lista: criar frontend/public/manifest.webmanifest, ícone SVG, Service Worker (frontend/public/sw.js) e registro no main.tsx + index.html",
+    "layer": "backend",
+    "apply": false,
+    "task": "Auditar backend/src/server.ts e backend/package.json para prontidão de deploy público gratuito (CORS_ORIGIN, PORT, /health, helmet e scripts de build/start)",
     "files": [
-      "frontend/index.html",
-      "frontend/src/main.tsx"
-    ]
+      "backend/src/server.ts",
+      "backend/package.json"
+    ],
+    "score": 9,
+    "reportPath": ".agents/mercadofacil/reports/run-2026-12-09T19-11-07-834Z.md"
   }
 ]

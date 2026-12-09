@@ -139,3 +139,10 @@ O repositório inclui um time multiagente de engenharia (`mf-lead`, `mf-auditor`
 3. Rode uma tarefa: `npm.cmd run team:run -- "Sua tarefa" --layer backend --apply` (ou `team:audit` / `team:weekly` / `team:test`).
 
 Documentação completa em [`.agents/mercadofacil/README.md`](.agents/mercadofacil/README.md).
+
+
+## Deploy Público Gratuito (3 passos)
+
+1. **Backend no Render (Free Tier):** conecte o repositório no Render usando o manifesto [`render.yaml`](render.yaml) (`rootDir: backend`, `healthCheckPath: /health`) e defina `MONGODB_URI` e `CORS_ORIGIN` (URL do frontend na Vercel).
+2. **Frontend na Vercel (Free Tier):** importe o repositório apontando o Root Directory para `frontend/` (o arquivo [`frontend/vercel.json`](frontend/vercel.json) já garante rotas SPA como `/lista` e `/produtos`) e defina `VITE_API_URL` com a URL pública do Render.
+3. **Encartes em lote (IA local gratuita):** coloque imagens na pasta `encartes/<nome-do-mercado>/`, suba o servidor local com visão (`npm.cmd run ai:server:vision`) e rode `npm.cmd run encartes:importar:dry` (ou `npm.cmd run encartes:importar` para gravar no MongoDB Atlas).

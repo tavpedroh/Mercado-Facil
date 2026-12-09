@@ -11,6 +11,8 @@
     "scrape": "npm --prefix backend run scrape",
     "scrape:dry": "npm --prefix backend run scrape:dry",
     "scrape:niteroi:dry": "npm --prefix backend run build && node backend/dist/scripts/scrapeNovaFriburgo.js --cidade niteroi --dry-run",
+    "encartes:importar": "npm --prefix backend run build && node backend/dist/scripts/importarEncartesLote.js",
+    "encartes:importar:dry": "npm --prefix backend run build && node backend/dist/scripts/importarEncartesLote.js --dry-run",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
     "build": "npm run build:backend && npm run build:frontend",

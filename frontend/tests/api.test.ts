@@ -10,6 +10,7 @@ import {
   listarCategorias,
   cadastrarCategoria,
   analisarPromocao,
+  atualizarAlerta,
 } from "../src/services/api.ts";
 import type {
   NovoProdutoPayload,
@@ -194,5 +195,23 @@ describe("API Client Tests", () => {
     assert.strictEqual(metodoChamado, "POST");
     assert.strictEqual(res.falsaPromocao.suspeita, true);
     assert.strictEqual(res.precoEfetivoAtual, 28);
+  });
+
+  it("atualizarAlerta envia PATCH /alertas/:id e retorna alerta atualizado", async () => {
+    let urlChamada = "";
+    let metodoChamado = "";
+    globalThis.fetch = async (url, init) => {
+      urlChamada = String(url);
+      metodoChamado = (init?.method ?? "GET").toUpperCase();
+      return new Response(
+        JSON.stringify({ _id: "alerta-1", termoProduto: "Café", precoAlvo: 18, ativo: false }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    };
+
+    const res = await atualizarAlerta("alerta-1", { ativo: false });
+    assert.ok(urlChamada.includes("/alertas/alerta-1"));
+    assert.strictEqual(metodoChamado, "PATCH");
+    assert.strictEqual(res.ativo, false);
   });
 });
