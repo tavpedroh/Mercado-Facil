@@ -108,10 +108,13 @@ export async function ingerirOfertasNoBanco(
     };
 
     if (existente) {
-      const historicoAtualizado = anexarSnapshotHistorico(existente.historicoPrecos, {
-        preco: item.preco,
-        desconto: item.desconto ?? 0,
-      });
+      const historicoAtualizado = anexarSnapshotHistorico(
+        Array.from(existente.historicoPrecos ?? []),
+        {
+          preco: item.preco,
+          desconto: item.desconto ?? 0,
+        }
+      );
       await Produto.findByIdAndUpdate(existente._id, {
         $set: { ...payloadPersistencia, historicoPrecos: historicoAtualizado },
       });

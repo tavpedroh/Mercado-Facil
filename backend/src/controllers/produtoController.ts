@@ -232,7 +232,7 @@ export async function atualizarProduto(
         throw new AppError("Produto não encontrado.", 404);
       }
       atualizacao.historicoPrecos = anexarSnapshotHistorico(
-        produtoAtual.historicoPrecos,
+        Array.from(produtoAtual.historicoPrecos ?? []),
         {
           preco: dados.preco ?? produtoAtual.preco,
           desconto: dados.desconto ?? produtoAtual.desconto ?? 0,
