@@ -6,13 +6,17 @@ export interface ItemListaCompras {
   id: string;
   produto: Produto;
   quantidade: number;
+  noCarrinho?: boolean;
 }
 
 interface ListaComprasContextValue {
   itens: ItemListaCompras[];
   totalUnidades: number;
+  totalNoCarrinho: number;
   adicionarItem: (produto: Produto) => void;
   atualizarQuantidade: (id: string, quantidade: number) => void;
+  alternarNoCarrinho: (id: string) => void;
+  desmarcarCarrinho: () => void;
   removerItem: (id: string) => void;
   limparLista: () => void;
   obterQuantidade: (produto: Produto) => number;
@@ -67,6 +71,18 @@ export function ListaComprasProvider({ children }: { children: ReactNode }) {
       });
     };
 
+    const alternarNoCarrinho = (id: string) => {
+      setItens((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, noCarrinho: !item.noCarrinho } : item
+        )
+      );
+    };
+
+    const desmarcarCarrinho = () => {
+      setItens((prev) => prev.map((item) => ({ ...item, noCarrinho: false })));
+    };
+
     const removerItem = (id: string) => {
       setItens((prev) => prev.filter((item) => item.id !== id));
     };
@@ -81,12 +97,16 @@ export function ListaComprasProvider({ children }: { children: ReactNode }) {
     };
 
     const totalUnidades = itens.reduce((acc, item) => acc + item.quantidade, 0);
+    const totalNoCarrinho = itens.filter((item) => Boolean(item.noCarrinho)).length;
 
     return {
       itens,
       totalUnidades,
+      totalNoCarrinho,
       adicionarItem,
       atualizarQuantidade,
+      alternarNoCarrinho,
+      desmarcarCarrinho,
       removerItem,
       limparLista,
       obterQuantidade,

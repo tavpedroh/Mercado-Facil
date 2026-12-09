@@ -231,3 +231,16 @@
 .controle-quantidade button:hover {
   background-color: var(--cor-primaria-hover);
 }
+
+.preco-unitario-base {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+@media (max-width: 640px) {
+  .produto {
+    padding: 0.85rem;
+  }
+}

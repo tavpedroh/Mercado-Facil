@@ -11,10 +11,11 @@ import {
 } from "../utils/comparador";
 import {
   analisarOrcamento,
-  exportarListaParaTexto,
   otimizarPorLimiteMercados,
 } from "../utils/otimizadorLista";
 import "./ListaCompras.css";
+
+const STORAGE_ORCAMENTO_KEY = "mercadofacil:orcamento:v1";
 
 interface SimulacaoMercado {
   mercado: string;
@@ -24,13 +25,37 @@ interface SimulacaoMercado {
 }
 
 const ListaCompras = () => {
-  const { itens, totalUnidades, atualizarQuantidade, removerItem, limparLista } =
-    useListaCompras();
+  const {
+    itens,
+    totalUnidades,
+    totalNoCarrinho,
+    atualizarQuantidade,
+    alternarNoCarrinho,
+    desmarcarCarrinho,
+    removerItem,
+    limparLista,
+  } = useListaCompras();
   const [catalogo, setCatalogo] = useState<Produto[]>([]);
-  const [orcamentoInput, setOrcamentoInput] = useState("");
+  const [orcamentoInput, setOrcamentoInput] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_ORCAMENTO_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [maxMercados, setMaxMercados] = useState(2);
-  const [statusExportacao, setStatusExportacao] = useState<string | null>(null);
-  const [textoExportado, setTextoExportado] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      if (orcamentoInput.trim()) {
+        localStorage.setItem(STORAGE_ORCAMENTO_KEY, orcamentoInput);
+      } else {
+        localStorage.removeItem(STORAGE_ORCAMENTO_KEY);
+      }
+    } catch {
+      // ignora erro de localStorage
+    }
+  }, [orcamentoInput]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,16 +177,13 @@ const ListaCompras = () => {
     };
   }, [itens, catalogo, totalAtual]);
 
-  const handleExportarLista = async () => {
-    const texto = exportarListaParaTexto(itens, "Minha Lista - Mercado Fácil");
-    setTextoExportado(texto);
-    try {
-      await navigator.clipboard.writeText(texto);
-      setStatusExportacao("Lista copiada para a área de transferência!");
-    } catch {
-      setStatusExportacao("Texto gerado abaixo — copie manualmente.");
-    }
-  };
+  const totalNoCarrinhoValor = useMemo(
+    () =>
+      itens
+        .filter((item) => Boolean(item.noCarrinho))
+        .reduce((soma, item) => soma + calcularPrecoFinal(item.produto) * item.quantidade, 0),
+    [itens]
+  );
 
   return (
     <div className="lista-compras-page">
@@ -174,18 +196,20 @@ const ListaCompras = () => {
             <p className="lista-subtitulo">
               {totalUnidades === 0
                 ? "Adicione ofertas do folheto para simular onde sua compra sai mais barata."
-                : `${itens.length} produto(s) · ${totalUnidades} unidade(s)`}
+                : `${itens.length} produto(s) · ${totalUnidades} unidade(s) · ${totalNoCarrinho}/${itens.length} no carrinho`}
             </p>
           </div>
           {itens.length > 0 && (
             <div className="lista-topo-acoes">
-              <button
-                type="button"
-                className="btn-exportar-lista"
-                onClick={() => void handleExportarLista()}
-              >
-                Exportar / Copiar lista
-              </button>
+              {totalNoCarrinho > 0 && (
+                <button
+                  type="button"
+                  className="btn-desmarcar-carrinho"
+                  onClick={desmarcarCarrinho}
+                >
+                  Desmarcar carrinho ({totalNoCarrinho})
+                </button>
+              )}
               <button type="button" className="btn-limpar-lista" onClick={limparLista}>
                 Limpar lista
               </button>
@@ -193,15 +217,25 @@ const ListaCompras = () => {
           )}
         </div>
 
-        {statusExportacao && textoExportado && itens.length > 0 && (
-          <div className="exportacao-box">
-            <div className="exportacao-cabecalho">
-              <strong>{statusExportacao}</strong>
-              <button type="button" onClick={() => setTextoExportado(null)}>
-                Fechar
-              </button>
+        {itens.length > 0 && (
+          <div className="progresso-carrinho-box" aria-label="Progresso no carrinho">
+            <div className="progresso-carrinho-info">
+              <span>
+                No carrinho: <strong>{totalNoCarrinho}</strong> de <strong>{itens.length}</strong>{" "}
+                itens
+              </span>
+              <span>
+                Subtotal no carrinho: <strong>{formatarMoeda(totalNoCarrinhoValor)}</strong>
+              </span>
             </div>
-            <pre>{textoExportado}</pre>
+            <div className="orcamento-barra">
+              <div
+                className="orcamento-progresso ok"
+                style={{
+                  width: `${Math.round((totalNoCarrinho / Math.max(1, itens.length)) * 100)}%`,
+                }}
+              />
+            </div>
           </div>
         )}
 
@@ -217,8 +251,21 @@ const ListaCompras = () => {
             <section className="lista-itens" aria-label="Itens da lista">
               {itens.map((item) => {
                 const precoUnit = calcularPrecoFinal(item.produto);
+                const marcado = Boolean(item.noCarrinho);
                 return (
-                  <article key={item.id} className="item-lista-card">
+                  <article
+                    key={item.id}
+                    className={`item-lista-card ${marcado ? "item-no-carrinho" : ""}`}
+                  >
+                    <label className="checkbox-carrinho">
+                      <input
+                        type="checkbox"
+                        checked={marcado}
+                        onChange={() => alternarNoCarrinho(item.id)}
+                        aria-label={`Marcar ${item.produto.nome} como no carrinho`}
+                      />
+                      <span>No carrinho</span>
+                    </label>
                     <div className="item-info">
                       <h3>{item.produto.nome}</h3>
                       <p className="item-mercado">

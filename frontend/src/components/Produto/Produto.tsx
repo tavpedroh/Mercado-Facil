@@ -7,7 +7,11 @@ import {
   obterIdProduto,
   type ComparacaoOferta,
 } from "../../utils/comparador";
-import { calcularScoreOferta, classificarValidadeOferta } from "../../utils/ofertasInsights";
+import {
+  calcularPrecoPorUnidadeBase,
+  calcularScoreOferta,
+  classificarValidadeOferta,
+} from "../../utils/ofertasInsights";
 import "./Produto.css";
 
 interface ProdutoProps {
@@ -40,7 +44,7 @@ const Produto = ({ produto, comparacao, quantidadeSemelhantes = 1, aoSelecionar 
 
   const validadeInfo = classificarValidadeOferta(produto.validadeOferta);
 
-  // Removido: cálculo de precoUnidadeBase para limpeza do card.
+  const precoUnidadeBase = precoValido ? calcularPrecoPorUnidadeBase(produto) : null;
   const scoreOferta = precoValido
     ? calcularScoreOferta(
         produto,
@@ -122,7 +126,11 @@ const Produto = ({ produto, comparacao, quantidadeSemelhantes = 1, aoSelecionar 
         <p className="preco">
           {precoValido ? `${formatarMoeda(precoFinal)}${unidadeDisplay}` : "Preço indisponível"}
         </p>
-        {/* Removido: preco-unitario-base */}
+        {precoUnidadeBase && (
+          <p className="preco-unitario-base">
+            {formatarMoeda(precoUnidadeBase.precoBase)} / {precoUnidadeBase.unidadeBase}
+          </p>
+        )}
 
         {temMaisBaratoOutroMercado && (
           <p className="dica-comparador">

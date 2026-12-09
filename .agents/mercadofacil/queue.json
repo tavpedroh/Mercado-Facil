@@ -1,41 +1,41 @@
 [
   {
-    "id": "SA1",
-    "dia": "Terça",
-    "status": "done",
-    "layer": "backend",
-    "apply": true,
-    "task": "Adicionar campo historicoPrecos (últimos 30 snapshots { preco, desconto, data }) em backend/src/models/Produto.ts, registrar snapshot automaticamente ao criar/atualizar preço em produtoController.ts e ingestaoService.ts, com testes unitários",
-    "files": [
-      "backend/src/models/Produto.ts",
-      "backend/src/controllers/produtoController.ts",
-      "backend/src/scrapers/ingestaoService.ts",
-      "backend/src/utils/historicoPrecos.ts"
-    ]
-  },
-  {
-    "id": "SA2",
-    "dia": "Quarta",
+    "id": "SB1",
+    "semana": "Semana B",
     "status": "done",
     "layer": "frontend",
     "apply": true,
-    "task": "Adicionar historicoPrecos no tipo Produto (frontend/src/types/produto.ts) e priorizar o histórico real do MongoDB no DetalhamentoProduto.tsx para a análise de falsa promoção, exibindo linha do tempo dos últimos preços registrados",
+    "task": "Lista de Compras 2.0 em ListaCompras.tsx e ListaCompras.css: conectar analisarOrcamento e otimizarPorLimiteMercados de otimizadorLista.ts (campo de orçamento máximo com aviso de estouro, seletor de limite de mercados 1..3) e adicionar checkbox 'No carrinho' persistido em localStorage para riscar itens durante a compra (sem botão WhatsApp)",
     "files": [
-      "frontend/src/types/produto.ts",
-      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.tsx",
-      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.css"
+      "frontend/src/pages/ListaCompras.tsx",
+      "frontend/src/pages/ListaCompras.css",
+      "frontend/src/utils/otimizadorLista.ts",
+      "frontend/src/context/ListaComprasContext.tsx"
     ]
   },
   {
-    "id": "SA3",
-    "dia": "Quinta",
+    "id": "SB2",
+    "semana": "Semana B",
     "status": "done",
     "layer": "frontend",
     "apply": true,
-    "task": "Melhoria UX (v1 -> v2): adicionar resumo visual de menor/maior/média histórica no DetalhamentoProduto e testar fluxo completo ao vivo no navegador",
+    "task": "Exibir preço unitário normalizado (R$/kg ou R$/L) nos cards de produto usando calcularPrecoPorUnidadeBase de ofertasInsights.ts em Produto.tsx e Produto.css, mais ajuste fino de responsividade mobile (zero verde)",
     "files": [
-      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.tsx",
-      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.css"
+      "frontend/src/components/Produto/Produto.tsx",
+      "frontend/src/components/Produto/Produto.css",
+      "frontend/src/utils/ofertasInsights.ts"
+    ]
+  },
+  {
+    "id": "SB3",
+    "semana": "Semana B",
+    "status": "done",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Transformar o Mercado Fácil em PWA instalável com suporte offline para /lista: criar frontend/public/manifest.webmanifest, ícone SVG, Service Worker (frontend/public/sw.js) e registro no main.tsx + index.html",
+    "files": [
+      "frontend/index.html",
+      "frontend/src/main.tsx"
     ]
   }
 ]

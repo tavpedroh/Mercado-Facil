@@ -95,16 +95,14 @@ Toda semana o backlog deve ter exatamente:
 
 ---
 
-## Banco de Ideias para Próximas Semanas (Funcionalidades + Melhorias)
+## Roadmap Acelerado — Opção A (2 Semanas: Uso Real no Dia a Dia)
 
-Use este roteiro para preencher `queue.json` toda segunda-feira:
+Foco em uso real por você, família e amigos no celular (sem recursos desnecessários como botão de WhatsApp):
 
-| Semana | Funcionalidade Nova (60%) | Melhorias em Features Existentes (40%) |
+| Semana | Entregas Principais (60%) | Melhorias & Polimento (40%) |
 |---|---|---|
-| **Semana A** | **Histórico real de preços no MongoDB** (salvar snapshot de preço a cada scraping/edição para alimentar o detector de falsa promoção com dados históricos reais). | 1. Gráfico simples de evolução de preço no `DetalhamentoProduto`.<br>2. Filtro de ofertas com selo *"Promoção verificada"* em `/produtos`. |
-| **Semana B** | **Compartilhamento da Lista de Compras + Orçamento visual** (conectar `otimizadorLista.ts` — limite de orçamento e limite de mercados — direto na UI de `/lista`). | 1. Botão **"Copiar para WhatsApp"** na página `/lista`.<br>2. Melhorar responsividade mobile dos cards e header sticky. |
-| **Semana C** | **Painel de Alertas de Preço-Alvo** (página ou seção dedicada para listar, pausar e remover alertas já criados via `GET/PATCH/DELETE /alertas`). | 1. Mostrar badge de alertas atingidos no Header.<br>2. Adicionar testes de integração para `encarteController` e `promocaoController`. |
-| **Semana D** | **Comparação rápida por preço unitário (R\$/kg e R\$/L)** (exibir o cálculo de `ofertasInsights.ts` nos cards e no comparador). | 1. Ordenação por *"Menor preço por kg/L"* em `/produtos`.<br>2. Auditoria de resiliência e novos mercados em `Rio de Janeiro - RJ`. |
+| **Semana B** *(App pronto no celular)* | 1. **Lista de Compras 2.0 (`/lista`):** teto de orçamento, limite de mercados (`otimizadorLista.ts`) e checkbox **"No carrinho"**.<br>2. **PWA Instalável + Lista Offline:** `manifest.json`, ícone e Service Worker para usar `/lista` sem internet dentro do mercado. | 1. **Preço unitário (`R$/kg` e `R$/L`)** nos cards via `ofertasInsights.ts`.<br>2. Ajuste fino de responsividade mobile na `/lista` e cards. |
+| **Semana C** *(Dados em lote + No ar)* | 1. **Pipeline de Encartes em Lote (`encartes/` → MongoDB):** 1 comando local (`npm.cmd run encartes:importar`) com `Qwen3.5-9B -WithVision` + `--dry-run`.<br>2. **Deploy Público Gratuito:** configuração pronta (Vercel/Cloudflare Pages + Render/Railway + MongoDB Atlas). | 1. **Painel de Alertas** (listar, pausar e excluir alertas + badge no Header).<br>2. Revisão final mobile, CORS e health check para produção. |
 
 ---
 
