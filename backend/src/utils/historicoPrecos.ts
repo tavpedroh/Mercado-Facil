@@ -159,3 +159,34 @@ export function detectarFalsaPromocao(
     precoMedioHistorico: resumo.precoMedio,
   };
 }
+
+
+/**
+ * Anexa um novo snapshot de preço/desconto ao histórico, evitando duplicatas consecutivas
+ * idênticas e limitando o array aos últimos `limite` registros (padrão 30).
+ */
+export function anexarSnapshotHistorico(
+  historicoAtual: RegistroPreco[] | undefined,
+  novo: { preco: number; desconto?: number; data?: string | Date },
+  limite = 30
+): RegistroPreco[] {
+  const base = Array.isArray(historicoAtual) ? [...historicoAtual] : [];
+  const descontoNovo = typeof novo.desconto === "number" && novo.desconto > 0 ? novo.desconto : 0;
+  const ultimo = base[base.length - 1];
+
+  if (ultimo) {
+    const descontoUltimo =
+      typeof ultimo.desconto === "number" && ultimo.desconto > 0 ? ultimo.desconto : 0;
+    if (ultimo.preco === novo.preco && descontoUltimo === descontoNovo) {
+      return base.slice(-limite);
+    }
+  }
+
+  base.push({
+    preco: novo.preco,
+    desconto: descontoNovo,
+    data: novo.data ?? new Date(),
+  });
+
+  return base.slice(-limite);
+}

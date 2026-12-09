@@ -40,6 +40,12 @@ export interface NovoMercadoPayload {
   coordenadas?: Coordenadas;
 }
 
+export interface RegistroPrecoHistoricoProduto {
+  preco: number;
+  desconto?: number;
+  data: string;
+}
+
 export interface Produto {
   _id?: string;
   nome: string;
@@ -55,6 +61,7 @@ export interface Produto {
   imagemUrl?: string;
   codigoBarras?: string;
   validadeOferta?: string;
+  historicoPrecos?: RegistroPrecoHistoricoProduto[];
   criadoEm?: string;
 }
 

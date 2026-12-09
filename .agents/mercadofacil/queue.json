@@ -1,39 +1,41 @@
 [
   {
-    "id": "D3",
+    "id": "SA1",
+    "dia": "Terça",
     "status": "done",
-    "layer": "frontend",
+    "layer": "backend",
     "apply": true,
-    "task": "Adicionar filtro por cidade na interface do folheto usando obterCidadeDoMercado e carregarCidadeSalva de seletorCidade.ts",
+    "task": "Adicionar campo historicoPrecos (últimos 30 snapshots { preco, desconto, data }) em backend/src/models/Produto.ts, registrar snapshot automaticamente ao criar/atualizar preço em produtoController.ts e ingestaoService.ts, com testes unitários",
     "files": [
-      "frontend/src/utils/seletorCidade.ts",
-      "frontend/src/utils/filtrosOfertas.ts"
+      "backend/src/models/Produto.ts",
+      "backend/src/controllers/produtoController.ts",
+      "backend/src/scrapers/ingestaoService.ts",
+      "backend/src/utils/historicoPrecos.ts"
     ]
   },
   {
-    "id": "D4",
+    "id": "SA2",
+    "dia": "Quarta",
     "status": "done",
     "layer": "frontend",
     "apply": true,
-    "task": "Adicionar função analisarPromocao no cliente de API do frontend chamando POST /estatisticas/analisar-promocao com teste unitário",
+    "task": "Adicionar historicoPrecos no tipo Produto (frontend/src/types/produto.ts) e priorizar o histórico real do MongoDB no DetalhamentoProduto.tsx para a análise de falsa promoção, exibindo linha do tempo dos últimos preços registrados",
     "files": [
-      "frontend/src/services/api.ts",
-      "frontend/tests/api.test.ts"
-    ],
-    "score": 10,
-    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T17-29-13-143Z.md"
+      "frontend/src/types/produto.ts",
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.tsx",
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.css"
+    ]
   },
   {
-    "id": "D5",
+    "id": "SA3",
+    "dia": "Quinta",
     "status": "done",
-    "layer": "backend",
-    "apply": false,
-    "task": "Auditar resiliência e tratamento de erros em coletorCidadesService.ts e vtexParser.ts",
+    "layer": "frontend",
+    "apply": true,
+    "task": "Melhoria UX (v1 -> v2): adicionar resumo visual de menor/maior/média histórica no DetalhamentoProduto e testar fluxo completo ao vivo no navegador",
     "files": [
-      "backend/src/scrapers/coletorCidadesService.ts",
-      "backend/src/scrapers/parsers/vtexParser.ts"
-    ],
-    "score": 9,
-    "reportPath": ".agents/mercadofacil/reports/run-2026-12-08T17-29-56-244Z.md"
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.tsx",
+      "frontend/src/components/DetalhamentoProduto/DetalhamentoProduto.css"
+    ]
   }
 ]

@@ -1,6 +1,7 @@
 import Mercado from "../models/Mercado";
 import Produto from "../models/Produto";
 import { escapeRegex } from "../validators/common";
+import { anexarSnapshotHistorico } from "../utils/historicoPrecos";
 import { criarProdutoSchema } from "../validators/produtoValidator";
 import {
   obterFontesAtivas,
@@ -107,10 +108,22 @@ export async function ingerirOfertasNoBanco(
     };
 
     if (existente) {
-      await Produto.findByIdAndUpdate(existente._id, { $set: payloadPersistencia });
+      const historicoAtualizado = anexarSnapshotHistorico(existente.historicoPrecos, {
+        preco: item.preco,
+        desconto: item.desconto ?? 0,
+      });
+      await Produto.findByIdAndUpdate(existente._id, {
+        $set: { ...payloadPersistencia, historicoPrecos: historicoAtualizado },
+      });
       relatorio.atualizadas += 1;
     } else {
-      await Produto.create(payloadPersistencia);
+      await Produto.create({
+        ...payloadPersistencia,
+        historicoPrecos: anexarSnapshotHistorico([], {
+          preco: item.preco,
+          desconto: item.desconto ?? 0,
+        }),
+      });
       relatorio.criadas += 1;
     }
   }

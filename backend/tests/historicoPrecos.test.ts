@@ -1,6 +1,7 @@
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import {
+  anexarSnapshotHistorico,
   calcularResumoHistorico,
   analisarVariacaoPreco,
   detectarFalsaPromocao,
@@ -257,6 +258,31 @@ describe("Analisador de Histórico de Preços", () => {
 
       assert.strictEqual(resultado.suspeita, false);
       assert.strictEqual(resultado.precoMedioHistorico, 100);
+    });
+  });
+
+  describe("anexarSnapshotHistorico (Semana A — SA1)", () => {
+    it("adiciona primeiro snapshot e evita duplicata consecutiva idêntica", () => {
+      const h1 = anexarSnapshotHistorico([], { preco: 20, desconto: 10, data: "2026-12-01" });
+      assert.strictEqual(h1.length, 1);
+
+      const h2 = anexarSnapshotHistorico(h1, { preco: 20, desconto: 10, data: "2026-12-02" });
+      assert.strictEqual(h2.length, 1);
+
+      const h3 = anexarSnapshotHistorico(h2, { preco: 18, desconto: 10, data: "2026-12-03" });
+      assert.strictEqual(h3.length, 2);
+      assert.strictEqual(h3[1].preco, 18);
+    });
+
+    it("limita o histórico aos últimos N registros configurados", () => {
+      let hist = anexarSnapshotHistorico([], { preco: 10, data: "2026-12-01" }, 3);
+      hist = anexarSnapshotHistorico(hist, { preco: 11, data: "2026-12-02" }, 3);
+      hist = anexarSnapshotHistorico(hist, { preco: 12, data: "2026-12-03" }, 3);
+      hist = anexarSnapshotHistorico(hist, { preco: 13, data: "2026-12-04" }, 3);
+
+      assert.strictEqual(hist.length, 3);
+      assert.strictEqual(hist[0].preco, 11);
+      assert.strictEqual(hist[2].preco, 13);
     });
   });
 });

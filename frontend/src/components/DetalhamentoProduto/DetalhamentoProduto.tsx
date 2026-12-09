@@ -56,11 +56,19 @@ const DetalhamentoProduto = ({
 
     let ativo = true;
     setCarregandoAnalise(true);
-    const historico = ofertasParaMostrar.map((item) => ({
-      preco: item.preco,
-      desconto: item.desconto ?? 0,
-      data: item.criadoEm ? String(item.criadoEm) : new Date().toISOString().slice(0, 10),
-    }));
+    const temHistoricoReal =
+      Array.isArray(produto.historicoPrecos) && produto.historicoPrecos.length > 0;
+    const historico = temHistoricoReal
+      ? produto.historicoPrecos!.map((h) => ({
+          preco: h.preco,
+          desconto: h.desconto ?? 0,
+          data: typeof h.data === "string" ? h.data.slice(0, 10) : new Date().toISOString().slice(0, 10),
+        }))
+      : ofertasParaMostrar.map((item) => ({
+          preco: item.preco,
+          desconto: item.desconto ?? 0,
+          data: item.criadoEm ? String(item.criadoEm).slice(0, 10) : new Date().toISOString().slice(0, 10),
+        }));
 
     analisarPromocao({
       precoAtual: produto.preco,
@@ -138,6 +146,43 @@ const DetalhamentoProduto = ({
               </span>
             </div>
             <p className="analise-motivo">{analise.falsaPromocao.motivo}</p>
+            {analise.resumoHistorico.quantidade > 0 && (
+              <div className="resumo-historico-grid" aria-label="Resumo histórico de preços">
+                <div className="resumo-historico-item">
+                  <span>Menor</span>
+                  <strong>{formatarMoeda(analise.resumoHistorico.menorPreco)}</strong>
+                </div>
+                <div className="resumo-historico-item">
+                  <span>Média</span>
+                  <strong>{formatarMoeda(analise.resumoHistorico.precoMedio)}</strong>
+                </div>
+                <div className="resumo-historico-item">
+                  <span>Maior</span>
+                  <strong>{formatarMoeda(analise.resumoHistorico.maiorPreco)}</strong>
+                </div>
+              </div>
+            )}
+            {Array.isArray(produto.historicoPrecos) && produto.historicoPrecos.length > 0 && (
+              <div className="historico-precos-bloco">
+                <span className="historico-precos-titulo">
+                  Histórico registrado ({produto.historicoPrecos.length} registro
+                  {produto.historicoPrecos.length === 1 ? "" : "s"}):
+                </span>
+                <ul className="historico-precos-lista">
+                  {produto.historicoPrecos.slice(-5).reverse().map((snap, idx) => {
+                    const efetivo = Number(
+                      (snap.preco - (snap.preco * (snap.desconto ?? 0)) / 100).toFixed(2)
+                    );
+                    return (
+                      <li key={`${snap.data}-${idx}`}>
+                        <span>{new Date(snap.data).toLocaleDateString("pt-BR")}</span>
+                        <strong>{formatarMoeda(efetivo)}</strong>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         ) : null}
 

@@ -58,6 +58,16 @@ const produtoSchema = new mongoose.Schema(
     validadeOferta: {
       type: Date,
     },
+    historicoPrecos: {
+      type: [
+        {
+          preco: { type: Number, required: true, min: 0.01 },
+          desconto: { type: Number, default: 0, min: 0, max: 100 },
+          data: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
     criadoEm: {
       type: Date,
       default: Date.now,

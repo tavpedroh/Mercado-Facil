@@ -3,6 +3,7 @@ import mongoose, { type PipelineStage } from "mongoose";
 import Mercado from "../models/Mercado";
 import Produto from "../models/Produto";
 import { AppError } from "../middlewares/errorHandler";
+import { anexarSnapshotHistorico } from "../utils/historicoPrecos";
 import { escapeRegex } from "../validators/common";
 import type {
   AtualizarProdutoInput,
@@ -182,6 +183,10 @@ export async function criarProduto(
       imagemUrl: dados.imagemUrl || undefined,
       codigoBarras: dados.codigoBarras || undefined,
       validadeOferta: dados.validadeOferta,
+      historicoPrecos: anexarSnapshotHistorico([], {
+        preco: dados.preco,
+        desconto: dados.desconto ?? 0,
+      }),
     });
 
     res.status(201).json(novoProduto);
@@ -219,6 +224,20 @@ export async function atualizarProduto(
       const vinculo = await resolverVinculoMercado(dados.mercadoId, dados.mercado);
       atualizacao.mercado = vinculo.mercado;
       atualizacao.mercadoId = vinculo.mercadoId;
+    }
+
+    if (dados.preco !== undefined || dados.desconto !== undefined) {
+      const produtoAtual = await Produto.findById(id).select("preco desconto historicoPrecos");
+      if (!produtoAtual) {
+        throw new AppError("Produto não encontrado.", 404);
+      }
+      atualizacao.historicoPrecos = anexarSnapshotHistorico(
+        produtoAtual.historicoPrecos,
+        {
+          preco: dados.preco ?? produtoAtual.preco,
+          desconto: dados.desconto ?? produtoAtual.desconto ?? 0,
+        }
+      );
     }
 
     const produtoAtualizado = await Produto.findByIdAndUpdate(id, atualizacao, {

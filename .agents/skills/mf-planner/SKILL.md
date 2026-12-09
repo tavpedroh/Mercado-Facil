@@ -26,6 +26,7 @@ Mini-spec enxuta contendo:
 - Define 3–5 critérios de aceite verificáveis por teste automatizado.
 - Recorta no menor incremento seguro possível (ideal para execução local).
 - Lista fechada de arquivos, sem vazar escopo.
+- Quando a tarefa for adicionar um novo caso de uso ou cidade, explicita na mini-spec que os testes de regressão existentes devem continuar passando sem quebra de comportamento.
 
 ## NEVER
 - Nunca escreva a implementação final completa.
